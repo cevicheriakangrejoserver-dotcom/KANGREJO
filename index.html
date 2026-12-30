@@ -176,6 +176,24 @@
 
       <!-- RESUMEN -->
       <div id="admin-resumen" class="space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-900 dark:text-amber-200">📅 Corte del día:</span>
+            <input id="corte-fecha" type="date"
+              class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl px-3 py-1.5 text-sm font-semibold gold-ring" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-corte-hoy" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+              Hoy
+            </button>
+            <button id="btn-corte-todo" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+              Ver todo
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm">
             <p class="text-xs text-slate-500 dark:text-slate-400 uppercase">Ventas Cerradas</p>

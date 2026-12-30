@@ -33,6 +33,42 @@ let totalMesaActual = 0;
 
 const Q = (n) => `Q${Number(n || 0).toFixed(2)}`;
 
+// --- FECHA LOCAL / CORTE DIARIO ---
+function fechaLocalStr(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function obtenerFechaComanda(comanda) {
+  if (comanda.fecha_corte) return comanda.fecha_corte;
+  if (comanda.cerrada_en?.toDate) return fechaLocalStr(comanda.cerrada_en.toDate());
+  return "";
+}
+
+let fechaCorteFiltro = fechaLocalStr();
+const inputCorteFecha = document.getElementById("corte-fecha");
+if (inputCorteFecha) {
+  inputCorteFecha.value = fechaCorteFiltro;
+  inputCorteFecha.addEventListener("change", (e) => {
+    fechaCorteFiltro = e.target.value;
+    renderResumenAdmin();
+  });
+}
+
+document.getElementById("btn-corte-hoy")?.addEventListener("click", () => {
+  fechaCorteFiltro = fechaLocalStr();
+  if (inputCorteFecha) inputCorteFecha.value = fechaCorteFiltro;
+  renderResumenAdmin();
+});
+
+document.getElementById("btn-corte-todo")?.addEventListener("click", () => {
+  fechaCorteFiltro = "";
+  if (inputCorteFecha) inputCorteFecha.value = "";
+  renderResumenAdmin();
+});
+
 // --- TEMA OSCURO / CLARO ---
 const THEME_KEY = "kangrejo_theme";
 
@@ -452,6 +488,7 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
 
   await updateDoc(doc(db, "comandas", comanda.id), {
     estado: "cerrada",
+    fecha_corte: fechaLocalStr(),
     total,
     tipo_pago: tipoPago,
     divisiones,
@@ -537,7 +574,7 @@ window.cambiarEstadoItem = async (id, estado) => {
 document.getElementById("form-gasto").addEventListener("submit", async (e) => {
   e.preventDefault();
   await addDoc(collection(db, "gastos"), {
-    fecha: new Date().toISOString().slice(0, 10),
+    fecha: fechaCorteFiltro || fechaLocalStr(),
     categoria: document.getElementById("gasto-cat").value,
     descripcion: document.getElementById("gasto-desc").value.trim(),
     monto: Number(document.getElementById("gasto-monto").value),
@@ -555,11 +592,23 @@ function obtenerMeserosMesa(comanda) {
   return nombres.length ? nombres.join(", ") : "Sin registro";
 }
 
-function renderResumenAdmin() {
-  const totalVentas = comandasCerradas.reduce((s, c) => s + Number(c.total || 0), 0);
-  const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
+function obtenerDatosFiltradosCorte() {
+  const cerradas = fechaCorteFiltro
+    ? comandasCerradas.filter(c => obtenerFechaComanda(c) === fechaCorteFiltro)
+    : comandasCerradas;
+  const gastosDia = fechaCorteFiltro
+    ? gastos.filter(g => g.fecha === fechaCorteFiltro)
+    : gastos;
+  return { cerradas, gastosDia };
+}
 
-  const sumPago = (tipo) => comandasCerradas
+function renderResumenAdmin() {
+  const { cerradas, gastosDia } = obtenerDatosFiltradosCorte();
+
+  const totalVentas = cerradas.reduce((s, c) => s + Number(c.total || 0), 0);
+  const totalGastos = gastosDia.reduce((s, g) => s + Number(g.monto || 0), 0);
+
+  const sumPago = (tipo) => cerradas
     .filter(c => (c.tipo_pago || "Efectivo") === tipo)
     .reduce((s, c) => s + Number(c.total || 0), 0);
 
@@ -570,8 +619,8 @@ function renderResumenAdmin() {
   document.getElementById("kpi-tarjeta").textContent = Q(sumPago("Tarjeta"));
   document.getElementById("kpi-mixto").textContent = Q(sumPago("Mixto"));
 
-  document.getElementById("lista-gastos").innerHTML = gastos.length
-    ? gastos.map(g => `
+  document.getElementById("lista-gastos").innerHTML = gastosDia.length
+    ? gastosDia.map(g => `
         <div class="py-2.5 flex justify-between items-center">
           <div>
             <p class="font-semibold text-slate-900 dark:text-slate-100">${g.descripcion} <span class="text-xs text-slate-500 dark:text-slate-400">(${g.categoria})</span></p>
@@ -579,38 +628,40 @@ function renderResumenAdmin() {
           </div>
           <span class="font-bold text-rose-700 dark:text-rose-400">-${Q(g.monto)}</span>
         </div>`).join("")
-    : `<p class="text-xs text-slate-500 italic py-2">Sin gastos registrados.</p>`;
+    : `<p class="text-xs text-slate-500 italic py-2">Sin gastos registrados en esta fecha.</p>`;
 
-  document.getElementById("lista-cobros").innerHTML = comandasCerradas.length
-    ? comandasCerradas.map(c => {
+  document.getElementById("lista-cobros").innerHTML = cerradas.length
+    ? cerradas.map(c => {
         const divs = Number(c.divisiones || 1);
         const cuota = Number(c.monto_por_division || (Number(c.total || 0) / divs));
         const atendio = obtenerMeserosMesa(c);
         const cobro = c.cobrado_por || "Caja / Admin";
+        const fecha = obtenerFechaComanda(c);
         return `
           <div class="py-2.5 flex justify-between items-start gap-3">
             <div>
               <p class="font-semibold text-slate-900 dark:text-slate-100">${c.mesa_numero} • <span class="text-sky-700 dark:text-sky-300">${c.tipo_pago || "Efectivo"}</span></p>
               <p class="text-xs text-slate-700 dark:text-slate-300">Atendió: <span class="font-medium">${atendio}</span> • Cobró: <span class="font-medium">${cobro}</span></p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${fecha ? fecha + " • " : ""}${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
               ${c.observaciones_pago ? `<p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
             </div>
             <span class="font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${Q(c.total)}</span>
           </div>`;
       }).join("")
-    : `<p class="text-xs text-slate-500 italic py-2">Aún no hay mesas cerradas.</p>`;
+    : `<p class="text-xs text-slate-500 italic py-2">Aún no hay mesas cerradas en esta fecha.</p>`;
 }
 
 // --- EXPORTAR CSV ---
 document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const { cerradas, gastosDia } = obtenerDatosFiltradosCorte();
 
   const filas = [
     ["TIPO", "FECHA", "DETALLE / MESA", "CATEGORIA / PAGO", "ATENDIO / COBRO", "DIVISIONES", "MONTO POR DIV", "OBSERVACIONES / RESPONSABLE", "MONTO (Q)"]
   ];
 
-  comandasCerradas.forEach(c => {
-    const fecha = c.cerrada_en?.toDate ? c.cerrada_en.toDate().toISOString().slice(0, 10) : "";
+  cerradas.forEach(c => {
+    const fecha = obtenerFechaComanda(c);
     const divs = Number(c.divisiones || 1);
     const cuota = Number(c.monto_por_division || (Number(c.total || 0) / divs)).toFixed(2);
     const atendio = obtenerMeserosMesa(c);
@@ -621,7 +672,7 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
     ]);
   });
 
-  gastos.forEach(g => {
+  gastosDia.forEach(g => {
     filas.push([
       "GASTO", g.fecha || "", g.descripcion || "", g.categoria || "",
       g.registrado_por || "", "", "", g.registrado_por || "", (-Number(g.monto || 0)).toFixed(2)
@@ -633,7 +684,7 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `Respaldo_DonKangrejo_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `Corte_DonKangrejo_${fechaCorteFiltro || "COMPLETO"}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 });
