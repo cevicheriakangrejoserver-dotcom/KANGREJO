@@ -733,9 +733,21 @@ window.ajustarStock = async (id, nuevo) => {
 // --- ADMIN: USUARIOS Y PERMISOS ---
 document.getElementById("form-usuario").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const pinNuevo = document.getElementById("usr-pin").value.trim();
+
+  if (!/^\d{4,6}$/.test(pinNuevo)) {
+    alert("El PIN debe tener entre 4 y 6 números.");
+    return;
+  }
+
+  if (usuarios.some(u => u.pin === pinNuevo && u.activo)) {
+    alert("Ese PIN ya está asignado a otro usuario activo.");
+    return;
+  }
+
   await addDoc(collection(db, "usuarios"), {
     nombre: document.getElementById("usr-nombre").value.trim(),
-    pin: document.getElementById("usr-pin").value.trim(),
+    pin: pinNuevo,
     activo: true,
     permisos: {
       mesas: document.getElementById("perm-mesas").checked,
@@ -752,19 +764,46 @@ document.getElementById("form-usuario").addEventListener("submit", async (e) => 
 function renderUsuariosAdmin() {
   document.getElementById("lista-usuarios").innerHTML = usuarios.map(u => {
     const perms = Object.entries(u.permisos || {}).filter(([, v]) => v).map(([k]) => k).join(", ");
+    const nombreEscapado = String(u.nombre || "").replace(/'/g, "\\'");
     return `
-      <div class="py-3 flex justify-between items-center">
+      <div class="py-3 flex flex-wrap justify-between items-center gap-2">
         <div>
           <p class="font-bold text-slate-800">${u.nombre} <span class="text-xs font-normal text-slate-400">PIN: ${u.pin}</span></p>
           <p class="text-xs text-slate-500">Permisos: ${perms || 'ninguno'}</p>
         </div>
-        <button onclick="window.toggleUsuario('${u.id}', ${!u.activo})"
-          class="px-3 py-1 rounded-lg text-xs font-semibold ${u.activo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
-          ${u.activo ? 'Desactivar' : 'Activar'}
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="window.cambiarPinUsuario('${u.id}', '${nombreEscapado}')"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-800 hover:bg-sky-200">
+            Cambiar PIN
+          </button>
+          <button onclick="window.toggleUsuario('${u.id}', ${!u.activo})"
+            class="px-3 py-1 rounded-lg text-xs font-semibold ${u.activo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+            ${u.activo ? 'Desactivar' : 'Activar'}
+          </button>
+        </div>
       </div>`;
   }).join("");
 }
+
+window.cambiarPinUsuario = async (id, nombre) => {
+  const nuevoPin = prompt(`Nuevo PIN (4 a 6 dígitos) para ${nombre}:`);
+  if (nuevoPin === null) return;
+  const pinLimpio = nuevoPin.trim();
+
+  if (!/^\d{4,6}$/.test(pinLimpio)) {
+    alert("El PIN debe tener entre 4 y 6 números.");
+    return;
+  }
+
+  const duplicado = usuarios.some(u => u.id !== id && u.pin === pinLimpio && u.activo);
+  if (duplicado) {
+    alert("Ese PIN ya está en uso por otro usuario activo.");
+    return;
+  }
+
+  await updateDoc(doc(db, "usuarios", id), { pin: pinLimpio });
+  alert(`PIN actualizado para ${nombre}.`);
+};
 
 window.toggleUsuario = async (id, activo) => {
   await updateDoc(doc(db, "usuarios", id), { activo });
