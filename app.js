@@ -118,117 +118,17 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
 
     const menuInicial = [
       { nombre: "Ceviche Camarón 10 onz", precio: 45, estacion: "ceviches" },
-      { nombre: "Ceviche Camarón 12 onz", precio: 50, estacion: "ceviches" },
-      { nombre: "Ceviche Camarón 14 onz", precio: 55, estacion: "ceviches" },
-      { nombre: "Ceviche Camarón 16 onz", precio: 65, estacion: "ceviches" },
-      { nombre: "Ceviche Camarón Familiar 32 onz", precio: 120, estacion: "ceviches" },
-      { nombre: "Ceviche Mixto 10 onz", precio: 40, estacion: "ceviches" },
       { nombre: "Ceviche Mixto 12 onz", precio: 45, estacion: "ceviches" },
-      { nombre: "Ceviche Mixto 14 onz", precio: 50, estacion: "ceviches" },
-      { nombre: "Ceviche Mixto 16 onz", precio: 60, estacion: "ceviches" },
-      { nombre: "Ceviche Mixto Familiar 32 onz", precio: 115, estacion: "ceviches" },
-      { nombre: "Cóctel Mediano", precio: 60, estacion: "ceviches" },
-      { nombre: "Cóctel Grande", precio: 80, estacion: "ceviches" },
-      { nombre: "Aguacate Marino", precio: 50, estacion: "ceviches" },
-      { nombre: "Conchas Preparadas (Media)", precio: 45, estacion: "ceviches" },
-      { nombre: "Conchas Preparadas (Docena)", precio: 80, estacion: "ceviches" },
-      { nombre: "Tostada de Mariscos", precio: 30, estacion: "ceviches" },
-      { nombre: "Ensalada Verde", precio: 30, estacion: "ceviches" },
-      { nombre: "Ensalada Verde con Pollo", precio: 40, estacion: "ceviches" },
-      { nombre: "Ensalada Verde con Atún", precio: 45, estacion: "ceviches" },
       { nombre: "Camarones al Ajillo (Pequeño)", precio: 50, estacion: "caliente" },
-      { nombre: "Camarones al Ajillo (Grande)", precio: 90, estacion: "caliente" },
-      { nombre: "Camarones a la Diabla (Pequeño)", precio: 55, estacion: "caliente" },
-      { nombre: "Camarones a la Diabla (Grande)", precio: 90, estacion: "caliente" },
-      { nombre: "Camarones Empanizados (Pequeño)", precio: 75, estacion: "caliente" },
-      { nombre: "Camarones Empanizados (Grande)", precio: 135, estacion: "caliente" },
-      { nombre: "Mojarra Frita (1 lb)", precio: 75, estacion: "caliente" },
-      { nombre: "Caldo de Mariscos (Pequeño)", precio: 30, estacion: "caliente" },
-      { nombre: "Caldo de Mariscos (Mediano)", precio: 50, estacion: "caliente" },
-      { nombre: "Caldo de Mariscos (Grande)", precio: 70, estacion: "caliente" },
-      { nombre: "Mejillones Tradicional (Media)", precio: 50, estacion: "caliente" },
-      { nombre: "Mejillones Tradicional (Docena)", precio: 85, estacion: "caliente" },
-      { nombre: "Mejillones Especial (Media)", precio: 65, estacion: "caliente" },
-      { nombre: "Mejillones Especial (Docena)", precio: 95, estacion: "caliente" },
-      { nombre: "Hamburguesa Tradicional", precio: 35, estacion: "caliente" },
-      { nombre: "Hamburguesa Torito", precio: 40, estacion: "caliente" },
-      { nombre: "Hamburguesa Hawaiana", precio: 40, estacion: "caliente" },
-      { nombre: "Hamburguesa Tejana", precio: 45, estacion: "caliente" },
-      { nombre: "Hamburguesa Carnívora", precio: 50, estacion: "caliente" },
-      { nombre: "Hamburguesa Mar y Tierra", precio: 55, estacion: "caliente" },
-      { nombre: "Hamburguesa Premium", precio: 65, estacion: "caliente" },
-      { nombre: "La Devoradora de Hombres", precio: 100, estacion: "caliente" },
-      { nombre: "Puyazo o Lomito (8 onz)", precio: 80, estacion: "caliente" },
-      { nombre: "Tablazo Fillmore", precio: 65, estacion: "caliente" },
-      { nombre: "Parrillada", precio: 250, estacion: "caliente" },
-      { nombre: "Filete de Pollo", precio: 45, estacion: "caliente" },
-      { nombre: "Adobado", precio: 45, estacion: "caliente" },
-      { nombre: "Fajitas de Carne", precio: 30, estacion: "caliente" },
-      { nombre: "Pincho de Lomito", precio: 70, estacion: "caliente" },
-      { nombre: "Pincho de Camarón", precio: 65, estacion: "caliente" },
-      { nombre: "Pincho Mixto", precio: 105, estacion: "caliente" },
-      { nombre: "Caldo de Pata", precio: 50, estacion: "caliente" },
-      { nombre: "Sopa Instantánea Especial", precio: 20, estacion: "caliente" },
-      { nombre: "Tacos al Pastor (3 u.)", precio: 30, estacion: "caliente" },
-      { nombre: "Nachos Premium", precio: 55, estacion: "frituras" },
       { nombre: "Nachos Fillmore", precio: 30, estacion: "frituras" },
-      { nombre: "Nachos Simples", precio: 20, estacion: "frituras" },
-      { nombre: "Alitas Empanizadas", precio: 50, estacion: "frituras" },
-      { nombre: "Deditos de Pollo", precio: 40, estacion: "frituras" },
-      { nombre: "Deditos de Pescado", precio: 40, estacion: "frituras" },
-      { nombre: "Tortillas con Queso (3 u.)", precio: 25, estacion: "frituras" },
-      { nombre: "Tortillas con Chorizo/Longaniza (2 u.)", precio: 35, estacion: "frituras" },
-      { nombre: "Tortillas con Adobado (2 u.)", precio: 40, estacion: "frituras" },
-      { nombre: "Picaflor", precio: 45, estacion: "frituras" },
-      { nombre: "Papas Fritas", precio: 25, estacion: "frituras" },
-      { nombre: "Aros de Cebolla", precio: 25, estacion: "frituras" },
-      { nombre: "Agua Pura", precio: 6, estacion: "bebidas" },
-      { nombre: "Gaseosa", precio: 8, estacion: "bebidas" },
-      { nombre: "Refresco Natural", precio: 10, estacion: "bebidas" },
-      { nombre: "Limonada", precio: 15, estacion: "bebidas" },
-      { nombre: "Limonada con Soda", precio: 20, estacion: "bebidas" },
-      { nombre: "Michelada Virgen", precio: 20, estacion: "bebidas" },
-      { nombre: "Cimarrona", precio: 20, estacion: "bebidas" },
-      { nombre: "Jugo Preparado", precio: 20, estacion: "bebidas" },
-      { nombre: "Levanta Muertos", precio: 25, estacion: "bebidas" },
-      { nombre: "Balazo Ostión/Concha (1 u.)", precio: 12, estacion: "bebidas" },
-      { nombre: "Balazo Ostión/Concha (3 u.)", precio: 30, estacion: "bebidas" },
-      { nombre: "Balazo Ostión/Concha (6 u.)", precio: 50, estacion: "bebidas" },
-      { nombre: "Cerveza Gallo / Dorada", precio: 10, estacion: "bebidas" },
-      { nombre: "Cerveza Stella Artois", precio: 15, estacion: "bebidas" },
-      { nombre: "Cerveza Corona", precio: 15, estacion: "bebidas" },
-      { nombre: "Cerveza Premium", precio: 18, estacion: "bebidas" },
-      { nombre: "Cerveza Artesanal Zapote", precio: 20, estacion: "bebidas" },
-      { nombre: "Promo 3x Tecate", precio: 25, estacion: "bebidas" },
-      { nombre: "Promo 3x Modelo", precio: 25, estacion: "bebidas" },
-      { nombre: "Michelada Modelo / Tecate", precio: 20, estacion: "bebidas" },
-      { nombre: "Picosita Modelo / Tecate", precio: 10, estacion: "bebidas" },
-      { nombre: "Michelada Gallo / Dorada", precio: 25, estacion: "bebidas" },
-      { nombre: "Picosita Gallo / Dorada", precio: 12, estacion: "bebidas" },
-      { nombre: "Michelada Corona", precio: 30, estacion: "bebidas" },
-      { nombre: "Picosita Corona", precio: 18, estacion: "bebidas" },
-      { nombre: "Michelada Premium", precio: 35, estacion: "bebidas" },
-      { nombre: "Picosita Premium", precio: 20, estacion: "bebidas" },
-      { nombre: "Super Miche Kangrejo", precio: 50, estacion: "bebidas" },
-      { nombre: "Octavo Variedad", precio: 13, estacion: "bebidas" },
-      { nombre: "Chispudita", precio: 13, estacion: "bebidas" },
-      { nombre: "Volteadita Chapina", precio: 25, estacion: "bebidas" },
-      { nombre: "Banderita", precio: 25, estacion: "bebidas" },
-      { nombre: "Zococo", precio: 55, estacion: "bebidas" },
-      { nombre: "Tequila (1 trago)", precio: 10, estacion: "bebidas" },
-      { nombre: "Tequila (3 tragos)", precio: 25, estacion: "bebidas" },
-      { nombre: "Venado Light 1/2 bot. + 1 gaseosa", precio: 65, estacion: "bebidas" },
-      { nombre: "Venado Light Botella + 2 gaseosas", precio: 120, estacion: "bebidas" },
-      { nombre: "Ron Botrán 5 (1/2 bot. + 1 gaseosa)", precio: 75, estacion: "bebidas" },
-      { nombre: "Vino Variedad (Botella)", precio: 90, estacion: "bebidas" },
-      { nombre: "Tequila (Botella)", precio: 275, estacion: "bebidas" }
+      { nombre: "Cerveza Gallo / Dorada", precio: 10, estacion: "bebidas" }
     ];
     for (const p of menuInicial) await addDoc(collection(db, "productos"), p);
 
     await addDoc(collection(db, "inventario"), { nombre: "Camarón limpio", unidad: "lb", stock_actual: 4, stock_minimo: 5 });
     await addDoc(collection(db, "inventario"), { nombre: "Limón", unidad: "red", stock_actual: 3, stock_minimo: 2 });
 
-    alert("Datos creados. Inicia sesión con:\nAdmin: 0000\nMesero 1: 1111\nMesero 2: 2222\nCocina: 3333");
+    alert("Datos creados. Inicia sesión con Admin: 0000");
   } catch (err) {
     console.error("Error inicializando datos:", err);
     errEl.textContent = "No se pudo inicializar en Firestore. Revisa las reglas o la consola (F12).";
@@ -294,7 +194,7 @@ document.querySelectorAll(".admin-tab-btn").forEach(btn => {
   });
 });
 
-// --- TIEMPO REAL (FIRESTORE) ---
+// --- TIEMPO REAL ---
 let suscrito = false;
 function suscribirTiempoReal() {
   if (suscrito) return;
@@ -501,6 +401,43 @@ document.getElementById("btn-enviar-pedido").addEventListener("click", async () 
   document.getElementById("input-cantidad").value = "1";
 });
 
+function imprimirVoucherMesa({ mesa, items, total, tipoPago, divisiones, montoPorDivision, observaciones, cobradoPor }) {
+  const win = window.open("", "_blank", "width=380,height=640");
+  if (!win) return;
+  const filas = items.map(i =>
+    `<tr><td>${i.cantidad}x ${i.producto_nombre}</td><td style="text-align:right">${Q(i.cantidad * i.precio_unitario)}</td></tr>`
+  ).join("");
+
+  win.document.write(`
+    <html><head><title>Voucher ${mesa}</title>
+    <style>
+      body{font-family:monospace;width:280px;margin:0 auto;padding:12px;color:#000}
+      h2,p{margin:4px 0;text-align:center}
+      table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
+      td{padding:3px 0;vertical-align:top}
+      .line{border-top:1px dashed #000;margin:8px 0}
+      @media print{.no-print{display:none}}
+    </style></head><body>
+      <h2>DON KANGREJO</h2>
+      <p>Voucher de Cancelación</p>
+      <div class="line"></div>
+      <p style="text-align:left;font-size:12px">Mesa: ${mesa}<br>Fecha: ${new Date().toLocaleString()}<br>Cobró: ${cobradoPor}</p>
+      <table>${filas}</table>
+      <div class="line"></div>
+      <p style="text-align:left;font-size:12px">
+        Pago: ${tipoPago}<br>
+        ${divisiones > 1 ? `Divisiones: ${divisiones} x ${Q(montoPorDivision)}<br>` : ""}
+        ${observaciones ? `Obs: ${observaciones}<br>` : ""}
+        <strong>TOTAL: ${Q(total)}</strong>
+      </p>
+      <button class="no-print" onclick="window.print()" style="width:100%;padding:8px;margin-top:8px">Imprimir / Guardar PDF</button>
+    </body></html>
+  `);
+  win.document.close();
+  win.focus();
+  win.print();
+}
+
 document.getElementById("btn-cobrar-mesa").addEventListener("click", async () => {
   const comanda = comandasAbiertas.find(c => c.mesa_id === mesaSeleccionada.id);
   if (!comanda) return;
@@ -525,6 +462,17 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
     cerrada_en: serverTimestamp()
   });
 
+  imprimirVoucherMesa({
+    mesa: comanda.mesa_numero,
+    items,
+    total,
+    tipoPago,
+    divisiones,
+    montoPorDivision,
+    observaciones,
+    cobradoPor: usuarioActual.nombre
+  });
+
   document.getElementById("cobro-divisiones").value = "1";
   document.getElementById("cobro-observaciones").value = "";
   document.getElementById("cobro-tipo-pago").value = "Efectivo";
@@ -532,7 +480,7 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
   mesaSeleccionada = null;
 });
 
-// --- COCINA (KDS) ---
+// --- COCINA ---
 document.querySelectorAll(".est-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     estacionFiltro = btn.dataset.estacion;
@@ -585,7 +533,7 @@ window.cambiarEstadoItem = async (id, estado) => {
   await updateDoc(doc(db, "comanda_items", id), { estado });
 };
 
-// --- ADMIN: RESUMEN, DESGLOSE Y GASTOS ---
+// --- ADMIN: RESUMEN Y GASTOS ---
 document.getElementById("form-gasto").addEventListener("submit", async (e) => {
   e.preventDefault();
   await addDoc(collection(db, "gastos"), {
@@ -653,7 +601,7 @@ function renderResumenAdmin() {
     : `<p class="text-xs text-slate-500 italic py-2">Aún no hay mesas cerradas.</p>`;
 }
 
-// --- EXPORTAR RESPALDO A EXCEL (CSV) ---
+// --- EXPORTAR CSV ---
 document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
@@ -668,29 +616,15 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
     const atendio = obtenerMeserosMesa(c);
     const cobro = c.cobrado_por || "Caja / Admin";
     filas.push([
-      "VENTA",
-      fecha,
-      c.mesa_numero,
-      c.tipo_pago || "Efectivo",
-      `Atendió: ${atendio} | Cobró: ${cobro}`,
-      divs,
-      cuota,
-      c.observaciones_pago || "",
-      Number(c.total || 0).toFixed(2)
+      "VENTA", fecha, c.mesa_numero, c.tipo_pago || "Efectivo",
+      `Atendió: ${atendio} | Cobró: ${cobro}`, divs, cuota, c.observaciones_pago || "", Number(c.total || 0).toFixed(2)
     ]);
   });
 
   gastos.forEach(g => {
     filas.push([
-      "GASTO",
-      g.fecha || "",
-      g.descripcion || "",
-      g.categoria || "",
-      g.registrado_por || "",
-      "",
-      "",
-      g.registrado_por || "",
-      (-Number(g.monto || 0)).toFixed(2)
+      "GASTO", g.fecha || "", g.descripcion || "", g.categoria || "",
+      g.registrado_por || "", "", "", g.registrado_por || "", (-Number(g.monto || 0)).toFixed(2)
     ]);
   });
 
@@ -704,7 +638,7 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-// --- ADMIN: INVENTARIO Y ALERTAS ---
+// --- ADMIN: INVENTARIO, EDITAR, ELIMINAR Y ALERTAS ---
 document.getElementById("form-inv").addEventListener("submit", async (e) => {
   e.preventDefault();
   await addDoc(collection(db, "inventario"), {
@@ -738,7 +672,7 @@ function renderInventarioAdmin() {
   document.getElementById("lista-inventario").innerHTML = `
     <table class="w-full text-sm text-left">
       <thead class="text-xs text-slate-700 dark:text-amber-300 uppercase bg-slate-100 dark:bg-slate-950/70">
-        <tr><th class="p-2.5">Insumo</th><th class="p-2.5">Actual</th><th class="p-2.5">Mínimo</th><th class="p-2.5 text-right">Ajustar</th></tr>
+        <tr><th class="p-2.5">Insumo</th><th class="p-2.5">Actual</th><th class="p-2.5">Mínimo</th><th class="p-2.5 text-right">Acciones</th></tr>
       </thead>
       <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
         ${inventario.map(i => {
@@ -747,9 +681,11 @@ function renderInventarioAdmin() {
             <td class="p-2.5 font-semibold text-slate-900 dark:text-slate-100">${bajo ? '🔴 ' : ''}${i.nombre}</td>
             <td class="p-2.5 font-bold ${bajo ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}">${i.stock_actual} ${i.unidad}</td>
             <td class="p-2.5 text-slate-600 dark:text-slate-400">${i.stock_minimo} ${i.unidad}</td>
-            <td class="p-2.5 text-right space-x-1">
-              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) - 1})" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 rounded font-bold">-</button>
-              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) + 1})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold">+</button>
+            <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) - 1})" class="px-2 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 rounded font-bold">-</button>
+              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) + 1})" class="px-2 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold">+</button>
+              <button onclick="window.abrirEditarInventario('${i.id}')" class="px-2.5 py-1 bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 rounded text-xs font-bold">Editar</button>
+              <button onclick="window.eliminarInventario('${i.id}')" class="px-2.5 py-1 bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 rounded text-xs font-bold">Eliminar</button>
             </td>
           </tr>`;
         }).join("")}
@@ -761,20 +697,46 @@ window.ajustarStock = async (id, nuevo) => {
   await updateDoc(doc(db, "inventario", id), { stock_actual: Math.max(0, nuevo) });
 };
 
-// --- ADMIN: USUARIOS, ROLES, EDITAR, CAMBIAR PIN Y ELIMINAR ---
+window.abrirEditarInventario = (id) => {
+  const item = inventario.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById("edit-inv-id").value = item.id;
+  document.getElementById("edit-inv-nombre").value = item.nombre || "";
+  document.getElementById("edit-inv-unidad").value = item.unidad || "";
+  document.getElementById("edit-inv-actual").value = item.stock_actual ?? 0;
+  document.getElementById("edit-inv-min").value = item.stock_minimo ?? 0;
+  document.getElementById("modal-edit-inv").classList.remove("hidden");
+};
+
+document.getElementById("btn-cerrar-modal-inv")?.addEventListener("click", () => {
+  document.getElementById("modal-edit-inv").classList.add("hidden");
+});
+
+document.getElementById("form-edit-inv")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("edit-inv-id").value;
+  await updateDoc(doc(db, "inventario", id), {
+    nombre: document.getElementById("edit-inv-nombre").value.trim(),
+    unidad: document.getElementById("edit-inv-unidad").value.trim(),
+    stock_actual: Math.max(0, Number(document.getElementById("edit-inv-actual").value)),
+    stock_minimo: Math.max(0, Number(document.getElementById("edit-inv-min").value))
+  });
+  document.getElementById("modal-edit-inv").classList.add("hidden");
+});
+
+window.eliminarInventario = async (id) => {
+  const item = inventario.find(x => x.id === id);
+  if (!item) return;
+  if (!confirm(`¿Eliminar "${item.nombre}" del inventario?`)) return;
+  await deleteDoc(doc(db, "inventario", id));
+};
+
+// --- ADMIN: USUARIOS ---
 document.getElementById("form-usuario").addEventListener("submit", async (e) => {
   e.preventDefault();
   const pinNuevo = document.getElementById("usr-pin").value.trim();
-
-  if (!/^\d{4,6}$/.test(pinNuevo)) {
-    alert("El PIN debe tener entre 4 y 6 números.");
-    return;
-  }
-
-  if (usuarios.some(u => u.pin === pinNuevo && u.activo)) {
-    alert("Ese PIN ya está asignado a otro usuario activo.");
-    return;
-  }
+  if (!/^\d{4,6}$/.test(pinNuevo)) return alert("El PIN debe tener entre 4 y 6 números.");
+  if (usuarios.some(u => u.pin === pinNuevo && u.activo)) return alert("Ese PIN ya está asignado a otro usuario activo.");
 
   await addDoc(collection(db, "usuarios"), {
     nombre: document.getElementById("usr-nombre").value.trim(),
@@ -803,24 +765,10 @@ function renderUsuariosAdmin() {
           <p class="text-xs text-slate-600 dark:text-slate-400">Roles: ${perms || 'ninguno'}</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="window.abrirEditarUsuario('${u.id}')"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 hover:bg-amber-200 dark:hover:bg-amber-500/30">
-            Editar / Roles
-          </button>
-          <button onclick="window.cambiarPinUsuario('${u.id}')"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 hover:bg-sky-200 dark:hover:bg-sky-500/30">
-            PIN
-          </button>
-          <button onclick="window.toggleUsuario('${u.id}', ${!u.activo})"
-            class="px-3 py-1 rounded-lg text-xs font-bold ${u.activo
-              ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
-              : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'}">
-            ${u.activo ? 'Desactivar' : 'Activar'}
-          </button>
-          <button onclick="window.eliminarUsuario('${u.id}')"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-200 dark:hover:bg-rose-600/40">
-            Eliminar
-          </button>
+          <button onclick="window.abrirEditarUsuario('${u.id}')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">Editar / Roles</button>
+          <button onclick="window.cambiarPinUsuario('${u.id}')" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40">PIN</button>
+          <button onclick="window.toggleUsuario('${u.id}', ${!u.activo})" class="px-3 py-1 rounded-lg text-xs font-bold ${u.activo ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300'}">${u.activo ? 'Desactivar' : 'Activar'}</button>
+          <button onclick="window.eliminarUsuario('${u.id}')" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40">Eliminar</button>
         </div>
       </div>`;
   }).join("");
@@ -851,17 +799,8 @@ document.getElementById("form-edit-usuario").addEventListener("submit", async (e
   const id = document.getElementById("edit-usr-id").value;
   const nombre = document.getElementById("edit-usr-nombre").value.trim();
   const pin = document.getElementById("edit-usr-pin").value.trim();
-
-  if (!/^\d{4,6}$/.test(pin)) {
-    alert("El PIN debe tener entre 4 y 6 números.");
-    return;
-  }
-
-  const duplicado = usuarios.some(u => u.id !== id && u.pin === pin && u.activo);
-  if (duplicado) {
-    alert("Ese PIN ya está en uso por otro usuario activo.");
-    return;
-  }
+  if (!/^\d{4,6}$/.test(pin)) return alert("El PIN debe tener entre 4 y 6 números.");
+  if (usuarios.some(u => u.id !== id && u.pin === pin && u.activo)) return alert("Ese PIN ya está en uso por otro usuario activo.");
 
   const nuevosPermisos = {
     mesas: document.getElementById("edit-perm-mesas").checked,
@@ -872,17 +811,11 @@ document.getElementById("form-edit-usuario").addEventListener("submit", async (e
     admin: document.getElementById("edit-perm-admin").checked
   };
 
-  await updateDoc(doc(db, "usuarios", id), {
-    nombre,
-    pin,
-    permisos: nuevosPermisos
-  });
-
+  await updateDoc(doc(db, "usuarios", id), { nombre, pin, permisos: nuevosPermisos });
   if (usuarioActual && usuarioActual.id === id) {
     usuarioActual = { ...usuarioActual, nombre, pin, permisos: nuevosPermisos };
     document.getElementById("header-user").textContent = nombre;
   }
-
   document.getElementById("modal-edit-usuario").classList.add("hidden");
 });
 
@@ -892,18 +825,8 @@ window.cambiarPinUsuario = async (id) => {
   const nuevoPin = prompt(`Nuevo PIN (4 a 6 dígitos) para ${u.nombre}:`);
   if (nuevoPin === null) return;
   const pinLimpio = nuevoPin.trim();
-
-  if (!/^\d{4,6}$/.test(pinLimpio)) {
-    alert("El PIN debe tener entre 4 y 6 números.");
-    return;
-  }
-
-  const duplicado = usuarios.some(x => x.id !== id && x.pin === pinLimpio && x.activo);
-  if (duplicado) {
-    alert("Ese PIN ya está en uso por otro usuario activo.");
-    return;
-  }
-
+  if (!/^\d{4,6}$/.test(pinLimpio)) return alert("El PIN debe tener entre 4 y 6 números.");
+  if (usuarios.some(x => x.id !== id && x.pin === pinLimpio && x.activo)) return alert("Ese PIN ya está en uso por otro usuario activo.");
   await updateDoc(doc(db, "usuarios", id), { pin: pinLimpio });
   alert(`PIN actualizado para ${u.nombre}.`);
 };
@@ -915,22 +838,18 @@ window.toggleUsuario = async (id, activo) => {
 window.eliminarUsuario = async (id) => {
   const u = usuarios.find(x => x.id === id);
   if (!u) return;
-  if (usuarioActual && usuarioActual.id === id) {
-    alert("No puedes eliminar el usuario con el que tienes la sesión abierta.");
-    return;
-  }
+  if (usuarioActual && usuarioActual.id === id) return alert("No puedes eliminar el usuario con el que tienes la sesión abierta.");
   if (!confirm(`¿Eliminar permanentemente a "${u.nombre}"?`)) return;
   await deleteDoc(doc(db, "usuarios", id));
 };
 
-// --- ADMIN: GESTIÓN DE MESAS (AGREGAR / ELIMINAR) ---
+// --- ADMIN: MESAS ---
 document.getElementById("form-mesa").addEventListener("submit", async (e) => {
   e.preventDefault();
   const numero = document.getElementById("mesa-nueva-nombre").value.trim();
   const ordenInput = document.getElementById("mesa-nueva-orden").value.trim();
   const maxOrden = mesas.reduce((max, m) => Math.max(max, Number(m.orden || 0)), 0);
   const orden = ordenInput ? Number(ordenInput) : maxOrden + 1;
-
   if (!numero) return;
   await addDoc(collection(db, "mesas"), { numero, orden });
   e.target.reset();
@@ -939,11 +858,7 @@ document.getElementById("form-mesa").addEventListener("submit", async (e) => {
 function renderMesasAdmin() {
   const cont = document.getElementById("lista-mesas-admin");
   if (!cont) return;
-
-  if (!mesas.length) {
-    cont.innerHTML = `<p class="text-xs text-slate-500 italic py-2">No hay mesas registradas.</p>`;
-    return;
-  }
+  if (!mesas.length) return (cont.innerHTML = `<p class="text-xs text-slate-500 italic py-2">No hay mesas registradas.</p>`);
 
   cont.innerHTML = mesas.map(m => {
     const ocupada = comandasAbiertas.some(c => c.mesa_id === m.id);
@@ -953,12 +868,7 @@ function renderMesasAdmin() {
           <p class="font-bold text-slate-900 dark:text-slate-100">${m.numero} <span class="text-xs font-normal text-slate-500 dark:text-slate-400">• Orden: ${m.orden ?? 0}</span></p>
           <p class="text-xs ${ocupada ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-400'}">${ocupada ? 'Ocupada (con cuenta abierta)' : 'Libre'}</p>
         </div>
-        <button onclick="window.eliminarMesa('${m.id}')"
-          class="px-3 py-1 rounded-lg text-xs font-bold ${ocupada
-            ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'
-            : 'bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-200 dark:hover:bg-rose-600/40'}">
-          Eliminar
-        </button>
+        <button onclick="window.eliminarMesa('${m.id}')" class="px-3 py-1 rounded-lg text-xs font-bold ${ocupada ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40'}">Eliminar</button>
       </div>`;
   }).join("");
 }
@@ -966,11 +876,7 @@ function renderMesasAdmin() {
 window.eliminarMesa = async (id) => {
   const m = mesas.find(x => x.id === id);
   if (!m) return;
-  const ocupada = comandasAbiertas.some(c => c.mesa_id === id);
-  if (ocupada) {
-    alert(`No puedes eliminar "${m.numero}" porque tiene una cuenta abierta. Ciérrala primero.`);
-    return;
-  }
+  if (comandasAbiertas.some(c => c.mesa_id === id)) return alert(`No puedes eliminar "${m.numero}" porque tiene una cuenta abierta.`);
   if (!confirm(`¿Eliminar "${m.numero}"?`)) return;
   await deleteDoc(doc(db, "mesas", id));
 };
