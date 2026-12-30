@@ -308,6 +308,7 @@ function suscribirTiempoReal() {
     comandaItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderCocina();
     if (mesaSeleccionada) renderDetalleMesa();
+    renderResumenAdmin();
   });
 
   onSnapshot(collection(db, "gastos"), snap => {
@@ -485,6 +486,7 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
   const divisiones = Math.max(1, parseInt(document.getElementById("cobro-divisiones").value || "1", 10));
   const montoPorDivision = Number((total / divisiones).toFixed(2));
   const observaciones = document.getElementById("cobro-observaciones").value.trim();
+  const meserosUnicos = [...new Set(items.map(i => i.mesero_nombre).filter(Boolean))];
 
   await updateDoc(doc(db, "comandas", comanda.id), {
     estado: "cerrada",
@@ -493,6 +495,8 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
     divisiones,
     monto_por_division: montoPorDivision,
     observaciones_pago: observaciones,
+    cobrado_por: usuarioActual.nombre,
+    meseros: meserosUnicos,
     cerrada_en: serverTimestamp()
   });
 
@@ -563,6 +567,15 @@ document.getElementById("form-gasto").addEventListener("submit", async (e) => {
   e.target.reset();
 });
 
+function obtenerMeserosMesa(comanda) {
+  if (Array.isArray(comanda.meseros) && comanda.meseros.length) {
+    return comanda.meseros.join(", ");
+  }
+  const itemsMesa = comandaItems.filter(i => i.comanda_id === comanda.id);
+  const nombres = [...new Set(itemsMesa.map(i => i.mesero_nombre).filter(Boolean))];
+  return nombres.length ? nombres.join(", ") : "Sin registro";
+}
+
 function renderResumenAdmin() {
   const totalVentas = comandasCerradas.reduce((s, c) => s + Number(c.total || 0), 0);
   const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
@@ -593,10 +606,13 @@ function renderResumenAdmin() {
     ? comandasCerradas.map(c => {
         const divs = Number(c.divisiones || 1);
         const cuota = Number(c.monto_por_division || (Number(c.total || 0) / divs));
+        const atendio = obtenerMeserosMesa(c);
+        const cobro = c.cobrado_por || "Caja / Admin";
         return `
           <div class="py-2.5 flex justify-between items-start gap-3">
             <div>
               <p class="font-semibold text-slate-800">${c.mesa_numero} • <span class="text-sky-700">${c.tipo_pago || "Efectivo"}</span></p>
+              <p class="text-xs text-slate-600">Atendió: <span class="font-medium">${atendio}</span> • Cobró: <span class="font-medium">${cobro}</span></p>
               <p class="text-xs text-slate-500">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
               ${c.observaciones_pago ? `<p class="text-xs text-amber-800 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
             </div>
@@ -611,18 +627,21 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
   const filas = [
-    ["TIPO", "FECHA", "DETALLE / MESA", "CATEGORIA / PAGO", "DIVISIONES", "MONTO POR DIV", "OBSERVACIONES / RESPONSABLE", "MONTO (Q)"]
+    ["TIPO", "FECHA", "DETALLE / MESA", "CATEGORIA / PAGO", "ATENDIO / COBRO", "DIVISIONES", "MONTO POR DIV", "OBSERVACIONES / RESPONSABLE", "MONTO (Q)"]
   ];
 
   comandasCerradas.forEach(c => {
     const fecha = c.cerrada_en?.toDate ? c.cerrada_en.toDate().toISOString().slice(0, 10) : "";
     const divs = Number(c.divisiones || 1);
     const cuota = Number(c.monto_por_division || (Number(c.total || 0) / divs)).toFixed(2);
+    const atendio = obtenerMeserosMesa(c);
+    const cobro = c.cobrado_por || "Caja / Admin";
     filas.push([
       "VENTA",
       fecha,
       c.mesa_numero,
       c.tipo_pago || "Efectivo",
+      `Atendió: ${atendio} | Cobró: ${cobro}`,
       divs,
       cuota,
       c.observaciones_pago || "",
@@ -636,6 +655,7 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
       g.fecha || "",
       g.descripcion || "",
       g.categoria || "",
+      g.registrado_por || "",
       "",
       "",
       g.registrado_por || "",
