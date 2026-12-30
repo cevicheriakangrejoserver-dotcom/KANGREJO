@@ -33,6 +33,30 @@ let totalMesaActual = 0;
 
 const Q = (n) => `Q${Number(n || 0).toFixed(2)}`;
 
+// --- TEMA OSCURO / CLARO ---
+const THEME_KEY = "kangrejo_theme";
+
+function aplicarTema(tema) {
+  const esOscuro = tema === "dark";
+  document.documentElement.classList.toggle("dark", esOscuro);
+  const label = esOscuro ? "☀️ Claro" : "🌙 Oscuro";
+  const bLogin = document.getElementById("btn-theme-login");
+  const bApp = document.getElementById("btn-theme-app");
+  if (bLogin) bLogin.textContent = label;
+  if (bApp) bApp.textContent = label;
+}
+
+function toggleTema() {
+  const actual = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+  const siguiente = actual === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, siguiente);
+  aplicarTema(siguiente);
+}
+
+aplicarTema(localStorage.getItem(THEME_KEY) || "light");
+document.getElementById("btn-theme-login")?.addEventListener("click", toggleTema);
+document.getElementById("btn-theme-app")?.addEventListener("click", toggleTema);
+
 // --- LOGIN Y DATOS INICIALES ---
 document.getElementById("btn-login").addEventListener("click", async () => {
   const pin = document.getElementById("login-pin").value.trim();
@@ -248,7 +272,7 @@ function mostrarTab(tab) {
     const activo = b.dataset.tab === tab;
     b.classList.toggle("bg-amber-500", activo);
     b.classList.toggle("text-slate-950", activo);
-    b.classList.toggle("text-slate-300", !activo);
+    b.classList.toggle("text-slate-200", !activo);
   });
 }
 
@@ -262,8 +286,10 @@ document.querySelectorAll(".admin-tab-btn").forEach(btn => {
       const activo = b.dataset.admintab === t;
       b.classList.toggle("bg-amber-500", activo);
       b.classList.toggle("text-slate-950", activo);
-      b.classList.toggle("bg-slate-800/70", !activo);
-      b.classList.toggle("text-slate-300", !activo);
+      b.classList.toggle("bg-slate-100", !activo);
+      b.classList.toggle("dark:bg-slate-800", !activo);
+      b.classList.toggle("text-slate-800", !activo);
+      b.classList.toggle("dark:text-slate-200", !activo);
     });
   });
 });
@@ -325,16 +351,20 @@ function renderMesas() {
     const abierta = comandasAbiertas.find(c => c.mesa_id === m.id);
     return `
       <button onclick="window.abrirMesa('${m.id}')"
-        class="p-5 rounded-2xl border-2 text-left transition hover:scale-[1.02] shadow-lg shadow-black/30
-        ${abierta ? 'bg-amber-950/35 border-amber-400/80' : 'bg-slate-900/90 border-emerald-500/50 hover:border-amber-400/60'}">
+        class="p-5 rounded-2xl border-2 text-left transition hover:scale-[1.02] shadow-sm
+        ${abierta
+          ? 'bg-amber-50 dark:bg-amber-950/35 border-amber-500'
+          : 'bg-white dark:bg-slate-900 border-emerald-500/70 hover:border-amber-500'}">
         <div class="flex justify-between items-center gap-2">
-          <span class="font-extrabold text-lg text-slate-100">${m.numero}</span>
+          <span class="font-extrabold text-lg text-slate-900 dark:text-slate-100">${m.numero}</span>
           <span class="text-xs px-2 py-0.5 rounded-full font-bold
-            ${abierta ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
+            ${abierta
+              ? 'bg-amber-200 dark:bg-amber-500/20 text-amber-950 dark:text-amber-300'
+              : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-300'}">
             ${abierta ? 'Ocupada' : 'Libre'}
           </span>
         </div>
-        <p class="text-xs text-slate-400 mt-2">${abierta ? 'Tocar para ver / agregar pedido' : 'Tocar para abrir cuenta'}</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">${abierta ? 'Tocar para ver / agregar pedido' : 'Tocar para abrir cuenta'}</p>
       </button>`;
   }).join("");
 }
@@ -376,8 +406,10 @@ document.querySelectorAll(".menu-cat-btn").forEach(btn => {
       const activo = b.dataset.cat === categoriaMenuFiltro;
       b.classList.toggle("bg-amber-500", activo);
       b.classList.toggle("text-slate-950", activo);
-      b.classList.toggle("bg-slate-800", !activo);
-      b.classList.toggle("text-slate-200", !activo);
+      b.classList.toggle("bg-white", !activo);
+      b.classList.toggle("dark:bg-slate-800", !activo);
+      b.classList.toggle("text-slate-800", !activo);
+      b.classList.toggle("dark:text-slate-200", !activo);
     });
     renderSelectProductos();
   });
@@ -410,13 +442,13 @@ function renderDetalleMesa() {
     listEl.innerHTML = `<p class="text-xs text-slate-500 italic">Aún no hay pedidos en esta mesa.</p>`;
   } else {
     listEl.innerHTML = items.map(i => `
-      <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 flex justify-between items-start text-xs">
+      <div class="bg-slate-50 dark:bg-slate-950/80 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 flex justify-between items-start text-xs">
         <div>
-          <p class="font-bold text-slate-100">${i.cantidad}x ${i.producto_nombre}</p>
-          <p class="text-slate-400">Por: <span class="font-medium text-sky-300">${i.mesero_nombre}</span> ${i.notas ? '• ' + i.notas : ''}</p>
-          <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-amber-300">${i.estado}</span>
+          <p class="font-bold text-slate-900 dark:text-slate-100">${i.cantidad}x ${i.producto_nombre}</p>
+          <p class="text-slate-600 dark:text-slate-400">Por: <span class="font-medium text-sky-700 dark:text-sky-300">${i.mesero_nombre}</span> ${i.notas ? '• ' + i.notas : ''}</p>
+          <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-slate-800 text-amber-900 dark:text-amber-300">${i.estado}</span>
         </div>
-        <span class="font-bold text-amber-300">${Q(i.cantidad * i.precio_unitario)}</span>
+        <span class="font-bold text-slate-900 dark:text-amber-300">${Q(i.cantidad * i.precio_unitario)}</span>
       </div>`).join("");
   }
 
@@ -508,8 +540,10 @@ document.querySelectorAll(".est-btn").forEach(btn => {
       const activo = b.dataset.estacion === estacionFiltro;
       b.classList.toggle("bg-amber-500", activo);
       b.classList.toggle("text-slate-950", activo);
-      b.classList.toggle("bg-slate-800", !activo);
-      b.classList.toggle("text-slate-300", !activo);
+      b.classList.toggle("bg-slate-200", !activo);
+      b.classList.toggle("dark:bg-slate-800", !activo);
+      b.classList.toggle("text-slate-800", !activo);
+      b.classList.toggle("dark:text-slate-200", !activo);
     });
     renderCocina();
   });
@@ -523,23 +557,25 @@ function renderCocina() {
     .sort((a, b) => (a.creado_en || 0) - (b.creado_en || 0));
 
   if (!activos.length) {
-    grid.innerHTML = `<p class="text-slate-400 text-sm col-span-full">No hay pedidos pendientes en esta estación.</p>`;
+    grid.innerHTML = `<p class="text-slate-500 dark:text-slate-400 text-sm col-span-full">No hay pedidos pendientes en esta estación.</p>`;
     return;
   }
 
   grid.innerHTML = activos.map(i => `
-    <div class="rounded-2xl p-4 border-2 ${i.estado === 'en_preparacion' ? 'bg-amber-950/40 border-amber-500' : 'bg-slate-950 border-slate-700'}">
+    <div class="rounded-2xl p-4 border-2 ${i.estado === 'en_preparacion'
+      ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500'
+      : 'bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-700'}">
       <div class="flex justify-between items-center mb-2">
-        <span class="font-extrabold text-lg text-white">${i.mesa_numero}</span>
-        <span class="text-xs uppercase px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-semibold">${i.estacion}</span>
+        <span class="font-extrabold text-lg text-slate-900 dark:text-white">${i.mesa_numero}</span>
+        <span class="text-xs uppercase px-2 py-0.5 rounded bg-sky-100 dark:bg-slate-800 text-sky-900 dark:text-sky-300 font-semibold">${i.estacion}</span>
       </div>
-      <p class="text-xl font-extrabold text-amber-300">${i.cantidad}x ${i.producto_nombre}</p>
-      ${i.notas ? `<p class="text-sm text-rose-300 mt-1">Nota: ${i.notas}</p>` : ''}
-      <p class="text-xs text-slate-400 mt-2">Mesero: ${i.mesero_nombre}</p>
+      <p class="text-xl font-extrabold text-amber-700 dark:text-amber-300">${i.cantidad}x ${i.producto_nombre}</p>
+      ${i.notas ? `<p class="text-sm text-rose-700 dark:text-rose-300 mt-1">Nota: ${i.notas}</p>` : ''}
+      <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Mesero: ${i.mesero_nombre}</p>
       <div class="mt-4 flex gap-2">
         ${i.estado === 'pendiente'
           ? `<button onclick="window.cambiarEstadoItem('${i.id}','en_preparacion')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 rounded-xl text-sm">Preparar</button>`
-          : `<button onclick="window.cambiarEstadoItem('${i.id}','listo')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2 rounded-xl text-sm">Marcar Listo</button>`
+          : `<button onclick="window.cambiarEstadoItem('${i.id}','listo')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2 rounded-xl text-sm">Marcar Listo</button>`
         }
       </div>
     </div>`).join("");
@@ -590,10 +626,10 @@ function renderResumenAdmin() {
     ? gastos.map(g => `
         <div class="py-2.5 flex justify-between items-center">
           <div>
-            <p class="font-semibold text-slate-100">${g.descripcion} <span class="text-xs text-slate-400">(${g.categoria})</span></p>
-            <p class="text-xs text-slate-400">${g.fecha} • Por ${g.registrado_por}</p>
+            <p class="font-semibold text-slate-900 dark:text-slate-100">${g.descripcion} <span class="text-xs text-slate-500 dark:text-slate-400">(${g.categoria})</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${g.fecha} • Por ${g.registrado_por}</p>
           </div>
-          <span class="font-bold text-rose-400">-${Q(g.monto)}</span>
+          <span class="font-bold text-rose-700 dark:text-rose-400">-${Q(g.monto)}</span>
         </div>`).join("")
     : `<p class="text-xs text-slate-500 italic py-2">Sin gastos registrados.</p>`;
 
@@ -606,12 +642,12 @@ function renderResumenAdmin() {
         return `
           <div class="py-2.5 flex justify-between items-start gap-3">
             <div>
-              <p class="font-semibold text-slate-100">${c.mesa_numero} • <span class="text-sky-300">${c.tipo_pago || "Efectivo"}</span></p>
-              <p class="text-xs text-slate-300">Atendió: <span class="font-medium">${atendio}</span> • Cobró: <span class="font-medium">${cobro}</span></p>
-              <p class="text-xs text-slate-400">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
-              ${c.observaciones_pago ? `<p class="text-xs text-amber-300 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
+              <p class="font-semibold text-slate-900 dark:text-slate-100">${c.mesa_numero} • <span class="text-sky-700 dark:text-sky-300">${c.tipo_pago || "Efectivo"}</span></p>
+              <p class="text-xs text-slate-700 dark:text-slate-300">Atendió: <span class="font-medium">${atendio}</span> • Cobró: <span class="font-medium">${cobro}</span></p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
+              ${c.observaciones_pago ? `<p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
             </div>
-            <span class="font-bold text-emerald-400 whitespace-nowrap">${Q(c.total)}</span>
+            <span class="font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${Q(c.total)}</span>
           </div>`;
       }).join("")
     : `<p class="text-xs text-slate-500 italic py-2">Aún no hay mesas cerradas.</p>`;
@@ -701,18 +737,18 @@ function renderInventarioAdmin() {
 
   document.getElementById("lista-inventario").innerHTML = `
     <table class="w-full text-sm text-left">
-      <thead class="text-xs text-amber-300 uppercase bg-slate-950/70">
+      <thead class="text-xs text-slate-700 dark:text-amber-300 uppercase bg-slate-100 dark:bg-slate-950/70">
         <tr><th class="p-2.5">Insumo</th><th class="p-2.5">Actual</th><th class="p-2.5">Mínimo</th><th class="p-2.5 text-right">Ajustar</th></tr>
       </thead>
-      <tbody class="divide-y divide-slate-800">
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
         ${inventario.map(i => {
           const bajo = Number(i.stock_actual) <= Number(i.stock_minimo);
-          return `<tr class="${bajo ? 'bg-rose-950/30' : ''}">
-            <td class="p-2.5 font-semibold text-slate-100">${bajo ? '🔴 ' : ''}${i.nombre}</td>
-            <td class="p-2.5 font-bold ${bajo ? 'text-rose-400' : 'text-slate-100'}">${i.stock_actual} ${i.unidad}</td>
-            <td class="p-2.5 text-slate-400">${i.stock_minimo} ${i.unidad}</td>
+          return `<tr class="${bajo ? 'bg-rose-50 dark:bg-rose-950/30' : ''}">
+            <td class="p-2.5 font-semibold text-slate-900 dark:text-slate-100">${bajo ? '🔴 ' : ''}${i.nombre}</td>
+            <td class="p-2.5 font-bold ${bajo ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}">${i.stock_actual} ${i.unidad}</td>
+            <td class="p-2.5 text-slate-600 dark:text-slate-400">${i.stock_minimo} ${i.unidad}</td>
             <td class="p-2.5 text-right space-x-1">
-              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) - 1})" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded font-bold">-</button>
+              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) - 1})" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 rounded font-bold">-</button>
               <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) + 1})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold">+</button>
             </td>
           </tr>`;
@@ -763,24 +799,26 @@ function renderUsuariosAdmin() {
     return `
       <div class="py-3 flex flex-wrap justify-between items-center gap-2">
         <div>
-          <p class="font-bold text-slate-100">${u.nombre} <span class="text-xs font-normal text-amber-300/80 ml-1">PIN: ${u.pin}</span> ${esActual ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded ml-1">Tú</span>' : ''}</p>
-          <p class="text-xs text-slate-400">Roles: ${perms || 'ninguno'}</p>
+          <p class="font-bold text-slate-900 dark:text-slate-100">${u.nombre} <span class="text-xs font-normal text-amber-700 dark:text-amber-300 ml-1">PIN: ${u.pin}</span> ${esActual ? '<span class="text-[10px] bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-300 px-1.5 py-0.5 rounded ml-1">Tú</span>' : ''}</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Roles: ${perms || 'ninguno'}</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="window.abrirEditarUsuario('${u.id}')"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 hover:bg-amber-200 dark:hover:bg-amber-500/30">
             Editar / Roles
           </button>
           <button onclick="window.cambiarPinUsuario('${u.id}')"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30">
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 hover:bg-sky-200 dark:hover:bg-sky-500/30">
             PIN
           </button>
           <button onclick="window.toggleUsuario('${u.id}', ${!u.activo})"
-            class="px-3 py-1 rounded-lg text-xs font-bold ${u.activo ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
+            class="px-3 py-1 rounded-lg text-xs font-bold ${u.activo
+              ? 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+              : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'}">
             ${u.activo ? 'Desactivar' : 'Activar'}
           </button>
           <button onclick="window.eliminarUsuario('${u.id}')"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/40">
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-200 dark:hover:bg-rose-600/40">
             Eliminar
           </button>
         </div>
@@ -912,11 +950,13 @@ function renderMesasAdmin() {
     return `
       <div class="py-3 flex justify-between items-center gap-2">
         <div>
-          <p class="font-bold text-slate-100">${m.numero} <span class="text-xs font-normal text-slate-400">• Orden: ${m.orden ?? 0}</span></p>
-          <p class="text-xs ${ocupada ? 'text-amber-300' : 'text-emerald-400'}">${ocupada ? 'Ocupada (con cuenta abierta)' : 'Libre'}</p>
+          <p class="font-bold text-slate-900 dark:text-slate-100">${m.numero} <span class="text-xs font-normal text-slate-500 dark:text-slate-400">• Orden: ${m.orden ?? 0}</span></p>
+          <p class="text-xs ${ocupada ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-400'}">${ocupada ? 'Ocupada (con cuenta abierta)' : 'Libre'}</p>
         </div>
         <button onclick="window.eliminarMesa('${m.id}')"
-          class="px-3 py-1 rounded-lg text-xs font-bold ${ocupada ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/40'}">
+          class="px-3 py-1 rounded-lg text-xs font-bold ${ocupada
+            ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'
+            : 'bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-200 dark:hover:bg-rose-600/40'}">
           Eliminar
         </button>
       </div>`;
@@ -950,12 +990,12 @@ function renderMenuAdmin() {
   document.getElementById("lista-menu").innerHTML = productos.map(p => `
     <div class="py-2.5 flex justify-between items-center">
       <div>
-        <p class="font-semibold text-slate-100">${p.nombre}</p>
-        <p class="text-xs text-slate-400">Estación: ${p.estacion}</p>
+        <p class="font-semibold text-slate-900 dark:text-slate-100">${p.nombre}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Estación: ${p.estacion}</p>
       </div>
       <div class="flex items-center gap-3">
-        <span class="font-bold text-amber-300">${Q(p.precio)}</span>
-        <button onclick="window.borrarProd('${p.id}')" class="text-xs text-rose-400 hover:underline">Eliminar</button>
+        <span class="font-bold text-slate-900 dark:text-amber-300">${Q(p.precio)}</span>
+        <button onclick="window.borrarProd('${p.id}')" class="text-xs text-rose-700 dark:text-rose-400 hover:underline">Eliminar</button>
       </div>
     </div>`).join("");
 }
