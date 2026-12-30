@@ -606,6 +606,53 @@ function renderResumenAdmin() {
     : `<p class="text-xs text-slate-400 italic py-2">Aún no hay mesas cerradas.</p>`;
 }
 
+// --- EXPORTAR RESPALDO A EXCEL (CSV) ---
+document.getElementById("btn-exportar-csv").addEventListener("click", () => {
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+  const filas = [
+    ["TIPO", "FECHA", "DETALLE / MESA", "CATEGORIA / PAGO", "DIVISIONES", "MONTO POR DIV", "OBSERVACIONES / RESPONSABLE", "MONTO (Q)"]
+  ];
+
+  comandasCerradas.forEach(c => {
+    const fecha = c.cerrada_en?.toDate ? c.cerrada_en.toDate().toISOString().slice(0, 10) : "";
+    const divs = Number(c.divisiones || 1);
+    const cuota = Number(c.monto_por_division || (Number(c.total || 0) / divs)).toFixed(2);
+    filas.push([
+      "VENTA",
+      fecha,
+      c.mesa_numero,
+      c.tipo_pago || "Efectivo",
+      divs,
+      cuota,
+      c.observaciones_pago || "",
+      Number(c.total || 0).toFixed(2)
+    ]);
+  });
+
+  gastos.forEach(g => {
+    filas.push([
+      "GASTO",
+      g.fecha || "",
+      g.descripcion || "",
+      g.categoria || "",
+      "",
+      "",
+      g.registrado_por || "",
+      (-Number(g.monto || 0)).toFixed(2)
+    ]);
+  });
+
+  const csv = "\uFEFF" + filas.map(r => r.map(esc).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Respaldo_DonKangrejo_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
 // --- ADMIN: INVENTARIO Y ALERTAS ---
 document.getElementById("form-inv").addEventListener("submit", async (e) => {
   e.preventDefault();
