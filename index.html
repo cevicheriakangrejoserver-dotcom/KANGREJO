@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cevichería POS | Comandas y Cocina</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="view-login" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 p-4">
+    <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl p-8 w-full max-w-sm text-center">
+      <div class="w-16 h-16 bg-sky-600 text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+        🍋
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900">Cevichería POS</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Ingresa tu PIN de acceso</p>
+
+      <input id="login-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+        class="w-full text-center text-3xl tracking-[0.5em] font-bold py-3 border-2 border-slate-200 rounded-xl focus:border-sky-500 focus:outline-none mb-4" />
+
+      <button id="btn-login" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 rounded-xl transition shadow-md">
+        Entrar
+      </button>
+      <p id="login-error" class="text-red-600 text-sm mt-3 hidden"></p>
+
+      <p class="text-xs text-slate-400 mt-6">
+        ¿Primera vez? Usa el botón de abajo para crear los datos iniciales en Firebase.
+      </p>
+      <button id="btn-seed" class="mt-2 text-xs text-sky-600 hover:underline font-medium">
+        Inicializar datos de prueba (Admin 0000)
+      </button>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="view-app" class="hidden min-h-screen flex flex-col">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">🍋</span>
+        <div>
+          <h2 class="font-bold text-sm sm:text-base leading-tight">Cevichería POS</h2>
+          <p id="header-user" class="text-xs text-sky-300">Usuario</p>
+        </div>
+      </div>
+
+      <nav id="main-nav" class="flex items-center gap-1 sm:gap-2">
+        <button data-tab="mesas" class="nav-btn hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-800">Mesas</button>
+        <button data-tab="cocina" class="nav-btn hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-800">Cocina</button>
+        <button data-tab="admin" class="nav-btn hidden relative px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-800">
+          Admin
+          <span id="badge-stock-nav" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+        <button id="btn-logout" class="ml-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-slate-800 hover:bg-red-600 transition">Salir</button>
+      </nav>
+    </header>
+
+    <!-- SECCIÓN 1: MESAS (MESERO) -->
+    <main id="section-mesas" class="hidden p-4 max-w-6xl w-full mx-auto flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-800">Mapa de Mesas</h3>
+        <div class="flex gap-3 text-xs">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Libre</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Ocupada</span>
+        </div>
+      </div>
+      <div id="grid-mesas" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+    </main>
+
+    <!-- MODAL DETALLE DE MESA (OPCIÓN A COLABORATIVA) -->
+    <div id="modal-mesa" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-2 sm:p-4">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
+          <div>
+            <h3 id="modal-mesa-titulo" class="text-lg font-bold">Mesa</h3>
+            <p class="text-xs text-slate-300">Modo colaborativo: todos los meseros ven lo ya pedido</p>
+          </div>
+          <button id="btn-cerrar-modal-mesa" class="text-2xl leading-none hover:text-amber-400">&times;</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 grid md:grid-cols-2 gap-4">
+          <!-- Lo ya pedido en esta mesa -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col">
+            <h4 class="font-bold text-sm text-slate-700 mb-2">Pedidos en la mesa</h4>
+            <div id="mesa-items-list" class="space-y-2 flex-1 max-h-64 overflow-y-auto"></div>
+            <div class="border-t border-slate-200 mt-3 pt-3 flex justify-between items-center">
+              <span class="text-sm font-semibold text-slate-600">Total actual:</span>
+              <span id="mesa-total" class="text-xl font-bold text-slate-900">Q0.00</span>
+            </div>
+            <button id="btn-cobrar-mesa" class="hidden mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">
+              Cobrar y Cerrar Mesa
+            </button>
+          </div>
+
+          <!-- Agregar nuevo producto -->
+          <div class="flex flex-col">
+            <h4 class="font-bold text-sm text-slate-700 mb-2">Agregar pedido (va directo a Cocina)</h4>
+            <select id="select-producto" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mb-2 bg-white"></select>
+            <div class="grid grid-cols-3 gap-2 mb-2">
+              <input id="input-cantidad" type="number" min="1" value="1" class="border border-slate-300 rounded-xl p-2.5 text-sm text-center font-bold" />
+              <input id="input-notas" type="text" placeholder="Notas (ej. sin picante)" class="col-span-2 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+            <button id="btn-enviar-pedido" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow">
+              Enviar a Cocina
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: COCINA (KDS) -->
+    <main id="section-cocina" class="hidden p-4 bg-slate-950 text-slate-100 flex-1">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="text-lg font-bold">Pantalla de Cocina (KDS)</h3>
+          <div id="cocina-filtros" class="flex flex-wrap gap-2">
+            <button data-estacion="todas" class="est-btn bg-sky-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Todas</button>
+            <button data-estacion="ceviches" class="est-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Ceviches y Fríos</button>
+            <button data-estacion="caliente" class="est-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Cocina Caliente</button>
+            <button data-estacion="frituras" class="est-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Frituras</button>
+            <button data-estacion="bebidas" class="est-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Bebidas</button>
+          </div>
+        </div>
+        <div id="grid-cocina" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </main>
+
+    <!-- SECCIÓN 3: DUEÑO / ADMIN -->
+    <main id="section-admin" class="hidden p-4 max-w-6xl w-full mx-auto flex-1">
+      <div class="flex flex-wrap gap-2 mb-5 border-b border-slate-200 pb-3">
+        <button data-admintab="resumen" class="admin-tab-btn bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold">Resumen y Gastos</button>
+        <button data-admintab="inventario" class="admin-tab-btn bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold relative">
+          Inventario
+          <span id="badge-stock-tab" class="hidden ml-1.5 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button data-admintab="usuarios" class="admin-tab-btn bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold">Usuarios y Permisos</button>
+        <button data-admintab="menu" class="admin-tab-btn bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold">Menú</button>
+      </div>
+
+      <!-- ADMIN: RESUMEN Y GASTOS -->
+      <div id="admin-resumen" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Ventas cerradas</p>
+            <p id="kpi-ventas" class="text-2xl font-bold text-emerald-600 mt-1">Q0.00</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Gastos registrados</p>
+            <p id="kpi-gastos" class="text-2xl font-bold text-red-600 mt-1">Q0.00</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Utilidad neta</p>
+            <p id="kpi-utilidad" class="text-2xl font-bold text-slate-900 mt-1">Q0.00</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <h4 class="font-bold text-slate-800 mb-3">Registrar Gasto</h4>
+          <form id="form-gasto" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="gasto-cat" class="border border-slate-300 rounded-xl p-2.5 text-sm">
+              <option>Mariscos / Insumos</option>
+              <option>Bebidas</option>
+              <option>Hielo / Gas</option>
+              <option>Sueldos</option>
+              <option>Servicios</option>
+              <option>Otros</option>
+            </select>
+            <input id="gasto-desc" type="text" required placeholder="Descripción" class="border border-slate-300 rounded-xl p-2.5 text-sm sm:col-span-2" />
+            <div class="flex gap-2">
+              <input id="gasto-monto" type="number" step="0.01" min="0.01" required placeholder="Q" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
+              <button class="bg-slate-900 hover:bg-slate-800 text-white px-4 rounded-xl text-sm font-semibold">Guardar</button>
+            </div>
+          </form>
+          <div id="lista-gastos" class="mt-4 divide-y divide-slate-100 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN: INVENTARIO Y ALERTAS -->
+      <div id="admin-inventario" class="hidden space-y-4">
+        <div id="alerta-stock-banner" class="hidden bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-sm font-medium"></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <h4 class="font-bold text-slate-800 mb-3">Agregar Insumo</h4>
+          <form id="form-inv" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <input id="inv-nombre" type="text" required placeholder="Insumo (ej. Camarón)" class="border border-slate-300 rounded-xl p-2.5 text-sm col-span-2" />
+            <input id="inv-unidad" type="text" required placeholder="Unidad (lb, u)" class="border border-slate-300 rounded-xl p-2.5 text-sm" />
+            <input id="inv-actual" type="number" step="0.1" required placeholder="Stock actual" class="border border-slate-300 rounded-xl p-2.5 text-sm" />
+            <input id="inv-min" type="number" step="0.1" required placeholder="Stock mínimo" class="border border-slate-300 rounded-xl p-2.5 text-sm" />
+            <button class="col-span-2 sm:col-span-5 bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl text-sm font-semibold">Guardar insumo</button>
+          </form>
+          <div id="lista-inventario" class="mt-4 overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN: USUARIOS Y PERMISOS -->
+      <div id="admin-usuarios" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h4 class="font-bold text-slate-800 mb-3">Crear Usuario y Asignar Permisos</h4>
+        <form id="form-usuario" class="space-y-3 mb-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="usr-nombre" type="text" required placeholder="Nombre (ej. Carlos M.)" class="border border-slate-300 rounded-xl p-2.5 text-sm sm:col-span-2" />
+            <input id="usr-pin" type="text" required maxlength="6" placeholder="PIN (ej. 1111)" class="border border-slate-300 rounded-xl p-2.5 text-sm" />
+          </div>
+          <div class="flex flex-wrap gap-4 text-sm bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-mesas" checked /> Mesas</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-cocina" /> Cocina</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-caja" /> Caja/Cobrar</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-gastos" /> Gastos</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-inventario" /> Inventario</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-admin" /> Admin total</label>
+          </div>
+          <button class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">Crear usuario</button>
+        </form>
+        <div id="lista-usuarios" class="divide-y divide-slate-100 text-sm"></div>
+      </div>
+
+      <!-- ADMIN: MENÚ -->
+      <div id="admin-menu" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h4 class="font-bold text-slate-800 mb-3">Agregar Platillo / Bebida</h4>
+        <form id="form-prod" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <input id="prod-nombre" type="text" required placeholder="Nombre del plato" class="border border-slate-300 rounded-xl p-2.5 text-sm sm:col-span-2" />
+          <input id="prod-precio" type="number" step="0.01" required placeholder="Precio Q" class="border border-slate-300 rounded-xl p-2.5 text-sm" />
+          <select id="prod-estacion" class="border border-slate-300 rounded-xl p-2.5 text-sm">
+            <option value="ceviches">Ceviches y Fríos</option>
+            <option value="caliente">Cocina Caliente</option>
+            <option value="frituras">Frituras</option>
+            <option value="bebidas">Bebidas</option>
+          </select>
+          <button class="sm:col-span-4 bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl text-sm font-semibold">Guardar en el menú</button>
+        </form>
+        <div id="lista-menu" class="divide-y divide-slate-100 text-sm"></div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
