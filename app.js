@@ -27,6 +27,9 @@ let inventario = [];
 let usuarios = [];
 let mesaSeleccionada = null;
 let estacionFiltro = "todas";
+let categoriaMenuFiltro = "todas";
+let textoBusquedaMenu = "";
+let totalMesaActual = 0;
 
 const Q = (n) => `Q${Number(n || 0).toFixed(2)}`;
 
@@ -358,8 +361,51 @@ document.getElementById("btn-cerrar-modal-mesa").addEventListener("click", () =>
 
 function renderSelectProductos() {
   const sel = document.getElementById("select-producto");
-  sel.innerHTML = productos.map(p => `<option value="${p.id}">${p.nombre} — ${Q(p.precio)} (${p.estacion})</option>`).join("");
+  const filtrados = productos
+    .filter(p => categoriaMenuFiltro === "todas" || p.estacion === categoriaMenuFiltro)
+    .filter(p => !textoBusquedaMenu || p.nombre.toLowerCase().includes(textoBusquedaMenu))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+  if (!filtrados.length) {
+    sel.innerHTML = `<option value="">Sin resultados</option>`;
+    return;
+  }
+
+  sel.innerHTML = filtrados
+    .map(p => `<option value="${p.id}">${p.nombre} — ${Q(p.precio)} (${p.estacion})</option>`)
+    .join("");
 }
+
+document.querySelectorAll(".menu-cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    categoriaMenuFiltro = btn.dataset.cat;
+    document.querySelectorAll(".menu-cat-btn").forEach(b => {
+      const activo = b.dataset.cat === categoriaMenuFiltro;
+      b.classList.toggle("bg-sky-600", activo);
+      b.classList.toggle("text-white", activo);
+      b.classList.toggle("bg-white", !activo);
+      b.classList.toggle("text-sky-800", !activo);
+    });
+    renderSelectProductos();
+  });
+});
+
+document.getElementById("input-buscar-prod").addEventListener("input", (e) => {
+  textoBusquedaMenu = e.target.value.trim().toLowerCase();
+  renderSelectProductos();
+});
+
+function actualizarCalculoDivision() {
+  const divInput = document.getElementById("cobro-divisiones");
+  const infoEl = document.getElementById("cobro-division-info");
+  const n = Math.max(1, parseInt(divInput.value || "1", 10));
+  const cuota = totalMesaActual / n;
+  infoEl.textContent = n === 1
+    ? `1 pago de ${Q(totalMesaActual)}`
+    : `${n} divisiones de ${Q(cuota)} c/u`;
+}
+
+document.getElementById("cobro-divisiones").addEventListener("input", actualizarCalculoDivision);
 
 function renderDetalleMesa() {
   const comanda = comandasAbiertas.find(c => c.mesa_id === mesaSeleccionada.id);
@@ -380,12 +426,13 @@ function renderDetalleMesa() {
       </div>`).join("");
   }
 
-  const total = items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 0);
-  document.getElementById("mesa-total").textContent = Q(total);
+  totalMesaActual = items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 0);
+  document.getElementById("mesa-total").textContent = Q(totalMesaActual);
+  actualizarCalculoDivision();
 
-  const btnCobrar = document.getElementById("btn-cobrar-mesa");
+  const panelCobro = document.getElementById("panel-cobro-mesa");
   const puedeCobrar = usuarioActual?.permisos?.caja || usuarioActual?.permisos?.admin;
-  btnCobrar.classList.toggle("hidden", !(comanda && puedeCobrar));
+  panelCobro.classList.toggle("hidden", !(comanda && puedeCobrar));
 }
 
 document.getElementById("btn-enviar-pedido").addEventListener("click", async () => {
@@ -434,11 +481,24 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
   const items = comandaItems.filter(i => i.comanda_id === comanda.id);
   const total = items.reduce((s, i) => s + i.cantidad * i.precio_unitario, 0);
 
+  const tipoPago = document.getElementById("cobro-tipo-pago").value;
+  const divisiones = Math.max(1, parseInt(document.getElementById("cobro-divisiones").value || "1", 10));
+  const montoPorDivision = Number((total / divisiones).toFixed(2));
+  const observaciones = document.getElementById("cobro-observaciones").value.trim();
+
   await updateDoc(doc(db, "comandas", comanda.id), {
     estado: "cerrada",
     total,
+    tipo_pago: tipoPago,
+    divisiones,
+    monto_por_division: montoPorDivision,
+    observaciones_pago: observaciones,
     cerrada_en: serverTimestamp()
   });
+
+  document.getElementById("cobro-divisiones").value = "1";
+  document.getElementById("cobro-observaciones").value = "";
+  document.getElementById("cobro-tipo-pago").value = "Efectivo";
   document.getElementById("modal-mesa").classList.add("hidden");
   mesaSeleccionada = null;
 });
@@ -490,7 +550,7 @@ window.cambiarEstadoItem = async (id, estado) => {
   await updateDoc(doc(db, "comanda_items", id), { estado });
 };
 
-// --- ADMIN: RESUMEN Y GASTOS ---
+// --- ADMIN: RESUMEN, DESGLOSE Y GASTOS ---
 document.getElementById("form-gasto").addEventListener("submit", async (e) => {
   e.preventDefault();
   await addDoc(collection(db, "gastos"), {
@@ -506,18 +566,44 @@ document.getElementById("form-gasto").addEventListener("submit", async (e) => {
 function renderResumenAdmin() {
   const totalVentas = comandasCerradas.reduce((s, c) => s + Number(c.total || 0), 0);
   const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
+
+  const sumPago = (tipo) => comandasCerradas
+    .filter(c => (c.tipo_pago || "Efectivo") === tipo)
+    .reduce((s, c) => s + Number(c.total || 0), 0);
+
   document.getElementById("kpi-ventas").textContent = Q(totalVentas);
   document.getElementById("kpi-gastos").textContent = Q(totalGastos);
   document.getElementById("kpi-utilidad").textContent = Q(totalVentas - totalGastos);
+  document.getElementById("kpi-efectivo").textContent = Q(sumPago("Efectivo"));
+  document.getElementById("kpi-tarjeta").textContent = Q(sumPago("Tarjeta"));
+  document.getElementById("kpi-mixto").textContent = Q(sumPago("Mixto"));
 
-  document.getElementById("lista-gastos").innerHTML = gastos.map(g => `
-    <div class="py-2.5 flex justify-between items-center">
-      <div>
-        <p class="font-semibold text-slate-800">${g.descripcion} <span class="text-xs text-slate-400">(${g.categoria})</span></p>
-        <p class="text-xs text-slate-500">${g.fecha} • Por ${g.registrado_por}</p>
-      </div>
-      <span class="font-bold text-red-600">-${Q(g.monto)}</span>
-    </div>`).join("");
+  document.getElementById("lista-gastos").innerHTML = gastos.length
+    ? gastos.map(g => `
+        <div class="py-2.5 flex justify-between items-center">
+          <div>
+            <p class="font-semibold text-slate-800">${g.descripcion} <span class="text-xs text-slate-400">(${g.categoria})</span></p>
+            <p class="text-xs text-slate-500">${g.fecha} • Por ${g.registrado_por}</p>
+          </div>
+          <span class="font-bold text-red-600">-${Q(g.monto)}</span>
+        </div>`).join("")
+    : `<p class="text-xs text-slate-400 italic py-2">Sin gastos registrados.</p>`;
+
+  document.getElementById("lista-cobros").innerHTML = comandasCerradas.length
+    ? comandasCerradas.map(c => {
+        const divs = Number(c.divisiones || 1);
+        const cuota = Number(c.monto_por_division || (Number(c.total || 0) / divs));
+        return `
+          <div class="py-2.5 flex justify-between items-start gap-3">
+            <div>
+              <p class="font-semibold text-slate-800">${c.mesa_numero} • <span class="text-sky-700">${c.tipo_pago || "Efectivo"}</span></p>
+              <p class="text-xs text-slate-500">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
+              ${c.observaciones_pago ? `<p class="text-xs text-amber-800 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
+            </div>
+            <span class="font-bold text-emerald-700 whitespace-nowrap">${Q(c.total)}</span>
+          </div>`;
+      }).join("")
+    : `<p class="text-xs text-slate-400 italic py-2">Aún no hay mesas cerradas.</p>`;
 }
 
 // --- ADMIN: INVENTARIO Y ALERTAS ---
