@@ -93,7 +93,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
     }
 
     const menuInicial = [
-      // --- CEVICHES Y AGUACHILES (ceviches) ---
       { nombre: "Ceviche Camarón 10 onz", precio: 45, estacion: "ceviches" },
       { nombre: "Ceviche Camarón 12 onz", precio: 50, estacion: "ceviches" },
       { nombre: "Ceviche Camarón 14 onz", precio: 55, estacion: "ceviches" },
@@ -104,8 +103,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Ceviche Mixto 14 onz", precio: 50, estacion: "ceviches" },
       { nombre: "Ceviche Mixto 16 onz", precio: 60, estacion: "ceviches" },
       { nombre: "Ceviche Mixto Familiar 32 onz", precio: 115, estacion: "ceviches" },
-
-      // --- ESPECIALES DE MARISCOS (ceviches) ---
       { nombre: "Cóctel Mediano", precio: 60, estacion: "ceviches" },
       { nombre: "Cóctel Grande", precio: 80, estacion: "ceviches" },
       { nombre: "Aguacate Marino", precio: 50, estacion: "ceviches" },
@@ -115,8 +112,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Ensalada Verde", precio: 30, estacion: "ceviches" },
       { nombre: "Ensalada Verde con Pollo", precio: 40, estacion: "ceviches" },
       { nombre: "Ensalada Verde con Atún", precio: 45, estacion: "ceviches" },
-
-      // --- CAMARONES, MOJARRA, CALDOS Y MEJILLONES (caliente) ---
       { nombre: "Camarones al Ajillo (Pequeño)", precio: 50, estacion: "caliente" },
       { nombre: "Camarones al Ajillo (Grande)", precio: 90, estacion: "caliente" },
       { nombre: "Camarones a la Diabla (Pequeño)", precio: 55, estacion: "caliente" },
@@ -131,8 +126,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Mejillones Tradicional (Docena)", precio: 85, estacion: "caliente" },
       { nombre: "Mejillones Especial (Media)", precio: 65, estacion: "caliente" },
       { nombre: "Mejillones Especial (Docena)", precio: 95, estacion: "caliente" },
-
-      // --- HAMBURGUESAS (caliente) ---
       { nombre: "Hamburguesa Tradicional", precio: 35, estacion: "caliente" },
       { nombre: "Hamburguesa Torito", precio: 40, estacion: "caliente" },
       { nombre: "Hamburguesa Hawaiana", precio: 40, estacion: "caliente" },
@@ -141,8 +134,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Hamburguesa Mar y Tierra", precio: 55, estacion: "caliente" },
       { nombre: "Hamburguesa Premium", precio: 65, estacion: "caliente" },
       { nombre: "La Devoradora de Hombres", precio: 100, estacion: "caliente" },
-
-      // --- CARNES Y OTRAS ESPECIALIDADES (caliente) ---
       { nombre: "Puyazo o Lomito (8 onz)", precio: 80, estacion: "caliente" },
       { nombre: "Tablazo Fillmore", precio: 65, estacion: "caliente" },
       { nombre: "Parrillada", precio: 250, estacion: "caliente" },
@@ -155,8 +146,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Caldo de Pata", precio: 50, estacion: "caliente" },
       { nombre: "Sopa Instantánea Especial", precio: 20, estacion: "caliente" },
       { nombre: "Tacos al Pastor (3 u.)", precio: 30, estacion: "caliente" },
-
-      // --- PARA COMPARTIR / ANTOJITOS (frituras) ---
       { nombre: "Nachos Premium", precio: 55, estacion: "frituras" },
       { nombre: "Nachos Fillmore", precio: 30, estacion: "frituras" },
       { nombre: "Nachos Simples", precio: 20, estacion: "frituras" },
@@ -169,8 +158,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Picaflor", precio: 45, estacion: "frituras" },
       { nombre: "Papas Fritas", precio: 25, estacion: "frituras" },
       { nombre: "Aros de Cebolla", precio: 25, estacion: "frituras" },
-
-      // --- BEBIDAS SIN ALCOHOL (bebidas) ---
       { nombre: "Agua Pura", precio: 6, estacion: "bebidas" },
       { nombre: "Gaseosa", precio: 8, estacion: "bebidas" },
       { nombre: "Refresco Natural", precio: 10, estacion: "bebidas" },
@@ -183,8 +170,6 @@ document.getElementById("btn-seed").addEventListener("click", async () => {
       { nombre: "Balazo Ostión/Concha (1 u.)", precio: 12, estacion: "bebidas" },
       { nombre: "Balazo Ostión/Concha (3 u.)", precio: 30, estacion: "bebidas" },
       { nombre: "Balazo Ostión/Concha (6 u.)", precio: 50, estacion: "bebidas" },
-
-      // --- CERVEZAS, MICHELADAS Y LICORES (bebidas) ---
       { nombre: "Cerveza Gallo / Dorada", precio: 10, estacion: "bebidas" },
       { nombre: "Cerveza Stella Artois", precio: 15, estacion: "bebidas" },
       { nombre: "Cerveza Corona", precio: 15, estacion: "bebidas" },
@@ -260,21 +245,25 @@ function mostrarTab(tab) {
     document.getElementById(`section-${t}`).classList.toggle("hidden", t !== tab);
   });
   document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.toggle("bg-sky-600", b.dataset.tab === tab);
+    const activo = b.dataset.tab === tab;
+    b.classList.toggle("bg-amber-500", activo);
+    b.classList.toggle("text-slate-950", activo);
+    b.classList.toggle("text-slate-300", !activo);
   });
 }
 
 document.querySelectorAll(".admin-tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const t = btn.dataset.admintab;
-    ["resumen", "inventario", "usuarios", "menu"].forEach(x => {
+    ["resumen", "inventario", "usuarios", "mesasadmin", "menu"].forEach(x => {
       document.getElementById(`admin-${x}`).classList.toggle("hidden", x !== t);
     });
     document.querySelectorAll(".admin-tab-btn").forEach(b => {
       const activo = b.dataset.admintab === t;
-      b.classList.toggle("bg-slate-900", activo);
-      b.classList.toggle("text-white", activo);
-      b.classList.toggle("bg-white", !activo);
+      b.classList.toggle("bg-amber-500", activo);
+      b.classList.toggle("text-slate-950", activo);
+      b.classList.toggle("bg-slate-800/70", !activo);
+      b.classList.toggle("text-slate-300", !activo);
     });
   });
 });
@@ -288,6 +277,7 @@ function suscribirTiempoReal() {
   onSnapshot(collection(db, "mesas"), snap => {
     mesas = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden || 0) - (b.orden || 0));
     renderMesas();
+    renderMesasAdmin();
   });
 
   onSnapshot(collection(db, "productos"), snap => {
@@ -301,6 +291,7 @@ function suscribirTiempoReal() {
     comandasAbiertas = todas.filter(c => c.estado === "abierta");
     comandasCerradas = todas.filter(c => c.estado === "cerrada");
     renderMesas();
+    renderMesasAdmin();
     renderResumenAdmin();
   });
 
@@ -334,23 +325,24 @@ function renderMesas() {
     const abierta = comandasAbiertas.find(c => c.mesa_id === m.id);
     return `
       <button onclick="window.abrirMesa('${m.id}')"
-        class="p-5 rounded-2xl shadow-sm border-2 text-left transition hover:scale-[1.02]
-        ${abierta ? 'bg-amber-50 border-amber-400' : 'bg-white border-emerald-400'}">
-        <div class="flex justify-between items-center">
-          <span class="font-bold text-lg text-slate-900">${m.numero}</span>
-          <span class="text-xs px-2 py-0.5 rounded-full font-semibold
-            ${abierta ? 'bg-amber-200 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+        class="p-5 rounded-2xl border-2 text-left transition hover:scale-[1.02] shadow-lg shadow-black/30
+        ${abierta ? 'bg-amber-950/35 border-amber-400/80' : 'bg-slate-900/90 border-emerald-500/50 hover:border-amber-400/60'}">
+        <div class="flex justify-between items-center gap-2">
+          <span class="font-extrabold text-lg text-slate-100">${m.numero}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-bold
+            ${abierta ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
             ${abierta ? 'Ocupada' : 'Libre'}
           </span>
         </div>
-        <p class="text-xs text-slate-500 mt-2">${abierta ? 'Tocar para ver / agregar pedido' : 'Tocar para abrir cuenta'}</p>
+        <p class="text-xs text-slate-400 mt-2">${abierta ? 'Tocar para ver / agregar pedido' : 'Tocar para abrir cuenta'}</p>
       </button>`;
   }).join("");
 }
 
 window.abrirMesa = (mesaId) => {
   mesaSeleccionada = mesas.find(m => m.id === mesaId);
-  document.getElementById("modal-mesa-titulo").textContent = mesaSeleccionada.numero;
+  if (!mesaSeleccionada) return;
+  document.getElementById("modal-mesa-titulo").textContent = `⚓ ${mesaSeleccionada.numero}`;
   document.getElementById("modal-mesa").classList.remove("hidden");
   renderDetalleMesa();
 };
@@ -382,10 +374,10 @@ document.querySelectorAll(".menu-cat-btn").forEach(btn => {
     categoriaMenuFiltro = btn.dataset.cat;
     document.querySelectorAll(".menu-cat-btn").forEach(b => {
       const activo = b.dataset.cat === categoriaMenuFiltro;
-      b.classList.toggle("bg-sky-600", activo);
-      b.classList.toggle("text-white", activo);
-      b.classList.toggle("bg-white", !activo);
-      b.classList.toggle("text-sky-800", !activo);
+      b.classList.toggle("bg-amber-500", activo);
+      b.classList.toggle("text-slate-950", activo);
+      b.classList.toggle("bg-slate-800", !activo);
+      b.classList.toggle("text-slate-200", !activo);
     });
     renderSelectProductos();
   });
@@ -409,21 +401,22 @@ function actualizarCalculoDivision() {
 document.getElementById("cobro-divisiones").addEventListener("input", actualizarCalculoDivision);
 
 function renderDetalleMesa() {
+  if (!mesaSeleccionada) return;
   const comanda = comandasAbiertas.find(c => c.mesa_id === mesaSeleccionada.id);
   const items = comanda ? comandaItems.filter(i => i.comanda_id === comanda.id) : [];
   const listEl = document.getElementById("mesa-items-list");
 
   if (!items.length) {
-    listEl.innerHTML = `<p class="text-xs text-slate-400 italic">Aún no hay pedidos en esta mesa.</p>`;
+    listEl.innerHTML = `<p class="text-xs text-slate-500 italic">Aún no hay pedidos en esta mesa.</p>`;
   } else {
     listEl.innerHTML = items.map(i => `
-      <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between items-start text-xs">
+      <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 flex justify-between items-start text-xs">
         <div>
-          <p class="font-bold text-slate-800">${i.cantidad}x ${i.producto_nombre}</p>
-          <p class="text-slate-500">Por: <span class="font-medium">${i.mesero_nombre}</span> ${i.notas ? '• ' + i.notas : ''}</p>
-          <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">${i.estado}</span>
+          <p class="font-bold text-slate-100">${i.cantidad}x ${i.producto_nombre}</p>
+          <p class="text-slate-400">Por: <span class="font-medium text-sky-300">${i.mesero_nombre}</span> ${i.notas ? '• ' + i.notas : ''}</p>
+          <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-amber-300">${i.estado}</span>
         </div>
-        <span class="font-bold text-slate-900">${Q(i.cantidad * i.precio_unitario)}</span>
+        <span class="font-bold text-amber-300">${Q(i.cantidad * i.precio_unitario)}</span>
       </div>`).join("");
   }
 
@@ -513,8 +506,10 @@ document.querySelectorAll(".est-btn").forEach(btn => {
     estacionFiltro = btn.dataset.estacion;
     document.querySelectorAll(".est-btn").forEach(b => {
       const activo = b.dataset.estacion === estacionFiltro;
-      b.classList.toggle("bg-sky-600", activo);
+      b.classList.toggle("bg-amber-500", activo);
+      b.classList.toggle("text-slate-950", activo);
       b.classList.toggle("bg-slate-800", !activo);
+      b.classList.toggle("text-slate-300", !activo);
     });
     renderCocina();
   });
@@ -533,18 +528,18 @@ function renderCocina() {
   }
 
   grid.innerHTML = activos.map(i => `
-    <div class="rounded-2xl p-4 border-2 ${i.estado === 'en_preparacion' ? 'bg-amber-950/50 border-amber-500' : 'bg-slate-900 border-slate-700'}">
+    <div class="rounded-2xl p-4 border-2 ${i.estado === 'en_preparacion' ? 'bg-amber-950/40 border-amber-500' : 'bg-slate-950 border-slate-700'}">
       <div class="flex justify-between items-center mb-2">
-        <span class="font-bold text-lg text-white">${i.mesa_numero}</span>
+        <span class="font-extrabold text-lg text-white">${i.mesa_numero}</span>
         <span class="text-xs uppercase px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-semibold">${i.estacion}</span>
       </div>
-      <p class="text-xl font-bold text-amber-300">${i.cantidad}x ${i.producto_nombre}</p>
+      <p class="text-xl font-extrabold text-amber-300">${i.cantidad}x ${i.producto_nombre}</p>
       ${i.notas ? `<p class="text-sm text-rose-300 mt-1">Nota: ${i.notas}</p>` : ''}
       <p class="text-xs text-slate-400 mt-2">Mesero: ${i.mesero_nombre}</p>
       <div class="mt-4 flex gap-2">
         ${i.estado === 'pendiente'
-          ? `<button onclick="window.cambiarEstadoItem('${i.id}','en_preparacion')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 rounded-xl text-sm">Preparar</button>`
-          : `<button onclick="window.cambiarEstadoItem('${i.id}','listo')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-2 rounded-xl text-sm">Marcar Listo</button>`
+          ? `<button onclick="window.cambiarEstadoItem('${i.id}','en_preparacion')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 rounded-xl text-sm">Preparar</button>`
+          : `<button onclick="window.cambiarEstadoItem('${i.id}','listo')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2 rounded-xl text-sm">Marcar Listo</button>`
         }
       </div>
     </div>`).join("");
@@ -595,12 +590,12 @@ function renderResumenAdmin() {
     ? gastos.map(g => `
         <div class="py-2.5 flex justify-between items-center">
           <div>
-            <p class="font-semibold text-slate-800">${g.descripcion} <span class="text-xs text-slate-400">(${g.categoria})</span></p>
-            <p class="text-xs text-slate-500">${g.fecha} • Por ${g.registrado_por}</p>
+            <p class="font-semibold text-slate-100">${g.descripcion} <span class="text-xs text-slate-400">(${g.categoria})</span></p>
+            <p class="text-xs text-slate-400">${g.fecha} • Por ${g.registrado_por}</p>
           </div>
-          <span class="font-bold text-red-600">-${Q(g.monto)}</span>
+          <span class="font-bold text-rose-400">-${Q(g.monto)}</span>
         </div>`).join("")
-    : `<p class="text-xs text-slate-400 italic py-2">Sin gastos registrados.</p>`;
+    : `<p class="text-xs text-slate-500 italic py-2">Sin gastos registrados.</p>`;
 
   document.getElementById("lista-cobros").innerHTML = comandasCerradas.length
     ? comandasCerradas.map(c => {
@@ -611,15 +606,15 @@ function renderResumenAdmin() {
         return `
           <div class="py-2.5 flex justify-between items-start gap-3">
             <div>
-              <p class="font-semibold text-slate-800">${c.mesa_numero} • <span class="text-sky-700">${c.tipo_pago || "Efectivo"}</span></p>
-              <p class="text-xs text-slate-600">Atendió: <span class="font-medium">${atendio}</span> • Cobró: <span class="font-medium">${cobro}</span></p>
-              <p class="text-xs text-slate-500">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
-              ${c.observaciones_pago ? `<p class="text-xs text-amber-800 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
+              <p class="font-semibold text-slate-100">${c.mesa_numero} • <span class="text-sky-300">${c.tipo_pago || "Efectivo"}</span></p>
+              <p class="text-xs text-slate-300">Atendió: <span class="font-medium">${atendio}</span> • Cobró: <span class="font-medium">${cobro}</span></p>
+              <p class="text-xs text-slate-400">${divs > 1 ? `${divs} divisiones de ${Q(cuota)} c/u` : "Pago único"}</p>
+              ${c.observaciones_pago ? `<p class="text-xs text-amber-300 mt-0.5">Obs: ${c.observaciones_pago}</p>` : ""}
             </div>
-            <span class="font-bold text-emerald-700 whitespace-nowrap">${Q(c.total)}</span>
+            <span class="font-bold text-emerald-400 whitespace-nowrap">${Q(c.total)}</span>
           </div>`;
       }).join("")
-    : `<p class="text-xs text-slate-400 italic py-2">Aún no hay mesas cerradas.</p>`;
+    : `<p class="text-xs text-slate-500 italic py-2">Aún no hay mesas cerradas.</p>`;
 }
 
 // --- EXPORTAR RESPALDO A EXCEL (CSV) ---
@@ -706,19 +701,19 @@ function renderInventarioAdmin() {
 
   document.getElementById("lista-inventario").innerHTML = `
     <table class="w-full text-sm text-left">
-      <thead class="text-xs text-slate-500 uppercase bg-slate-50">
-        <tr><th class="p-2">Insumo</th><th class="p-2">Actual</th><th class="p-2">Mínimo</th><th class="p-2 text-right">Ajustar</th></tr>
+      <thead class="text-xs text-amber-300 uppercase bg-slate-950/70">
+        <tr><th class="p-2.5">Insumo</th><th class="p-2.5">Actual</th><th class="p-2.5">Mínimo</th><th class="p-2.5 text-right">Ajustar</th></tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody class="divide-y divide-slate-800">
         ${inventario.map(i => {
           const bajo = Number(i.stock_actual) <= Number(i.stock_minimo);
-          return `<tr class="${bajo ? 'bg-red-50' : ''}">
-            <td class="p-2 font-semibold">${bajo ? '🔴 ' : ''}${i.nombre}</td>
-            <td class="p-2 font-bold ${bajo ? 'text-red-600' : ''}">${i.stock_actual} ${i.unidad}</td>
-            <td class="p-2 text-slate-500">${i.stock_minimo} ${i.unidad}</td>
-            <td class="p-2 text-right space-x-1">
-              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) - 1})" class="px-2 py-1 bg-slate-200 rounded font-bold">-</button>
-              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) + 1})" class="px-2 py-1 bg-sky-600 text-white rounded font-bold">+</button>
+          return `<tr class="${bajo ? 'bg-rose-950/30' : ''}">
+            <td class="p-2.5 font-semibold text-slate-100">${bajo ? '🔴 ' : ''}${i.nombre}</td>
+            <td class="p-2.5 font-bold ${bajo ? 'text-rose-400' : 'text-slate-100'}">${i.stock_actual} ${i.unidad}</td>
+            <td class="p-2.5 text-slate-400">${i.stock_minimo} ${i.unidad}</td>
+            <td class="p-2.5 text-right space-x-1">
+              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) - 1})" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded font-bold">-</button>
+              <button onclick="window.ajustarStock('${i.id}', ${Number(i.stock_actual) + 1})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold">+</button>
             </td>
           </tr>`;
         }).join("")}
@@ -730,7 +725,7 @@ window.ajustarStock = async (id, nuevo) => {
   await updateDoc(doc(db, "inventario", id), { stock_actual: Math.max(0, nuevo) });
 };
 
-// --- ADMIN: USUARIOS Y PERMISOS ---
+// --- ADMIN: USUARIOS, ROLES, EDITAR, CAMBIAR PIN Y ELIMINAR ---
 document.getElementById("form-usuario").addEventListener("submit", async (e) => {
   e.preventDefault();
   const pinNuevo = document.getElementById("usr-pin").value.trim();
@@ -764,29 +759,99 @@ document.getElementById("form-usuario").addEventListener("submit", async (e) => 
 function renderUsuariosAdmin() {
   document.getElementById("lista-usuarios").innerHTML = usuarios.map(u => {
     const perms = Object.entries(u.permisos || {}).filter(([, v]) => v).map(([k]) => k).join(", ");
-    const nombreEscapado = String(u.nombre || "").replace(/'/g, "\\'");
+    const esActual = usuarioActual && usuarioActual.id === u.id;
     return `
       <div class="py-3 flex flex-wrap justify-between items-center gap-2">
         <div>
-          <p class="font-bold text-slate-800">${u.nombre} <span class="text-xs font-normal text-slate-400">PIN: ${u.pin}</span></p>
-          <p class="text-xs text-slate-500">Permisos: ${perms || 'ninguno'}</p>
+          <p class="font-bold text-slate-100">${u.nombre} <span class="text-xs font-normal text-amber-300/80 ml-1">PIN: ${u.pin}</span> ${esActual ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded ml-1">Tú</span>' : ''}</p>
+          <p class="text-xs text-slate-400">Roles: ${perms || 'ninguno'}</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="window.cambiarPinUsuario('${u.id}', '${nombreEscapado}')"
-            class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-800 hover:bg-sky-200">
-            Cambiar PIN
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="window.abrirEditarUsuario('${u.id}')"
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
+            Editar / Roles
+          </button>
+          <button onclick="window.cambiarPinUsuario('${u.id}')"
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30">
+            PIN
           </button>
           <button onclick="window.toggleUsuario('${u.id}', ${!u.activo})"
-            class="px-3 py-1 rounded-lg text-xs font-semibold ${u.activo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+            class="px-3 py-1 rounded-lg text-xs font-bold ${u.activo ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
             ${u.activo ? 'Desactivar' : 'Activar'}
+          </button>
+          <button onclick="window.eliminarUsuario('${u.id}')"
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/40">
+            Eliminar
           </button>
         </div>
       </div>`;
   }).join("");
 }
 
-window.cambiarPinUsuario = async (id, nombre) => {
-  const nuevoPin = prompt(`Nuevo PIN (4 a 6 dígitos) para ${nombre}:`);
+window.abrirEditarUsuario = (id) => {
+  const u = usuarios.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById("edit-usr-id").value = u.id;
+  document.getElementById("edit-usr-nombre").value = u.nombre || "";
+  document.getElementById("edit-usr-pin").value = u.pin || "";
+  const p = u.permisos || {};
+  document.getElementById("edit-perm-mesas").checked = !!p.mesas;
+  document.getElementById("edit-perm-cocina").checked = !!p.cocina;
+  document.getElementById("edit-perm-caja").checked = !!p.caja;
+  document.getElementById("edit-perm-gastos").checked = !!p.gastos;
+  document.getElementById("edit-perm-inventario").checked = !!p.inventario;
+  document.getElementById("edit-perm-admin").checked = !!p.admin;
+  document.getElementById("modal-edit-usuario").classList.remove("hidden");
+};
+
+document.getElementById("btn-cerrar-modal-usr").addEventListener("click", () => {
+  document.getElementById("modal-edit-usuario").classList.add("hidden");
+});
+
+document.getElementById("form-edit-usuario").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("edit-usr-id").value;
+  const nombre = document.getElementById("edit-usr-nombre").value.trim();
+  const pin = document.getElementById("edit-usr-pin").value.trim();
+
+  if (!/^\d{4,6}$/.test(pin)) {
+    alert("El PIN debe tener entre 4 y 6 números.");
+    return;
+  }
+
+  const duplicado = usuarios.some(u => u.id !== id && u.pin === pin && u.activo);
+  if (duplicado) {
+    alert("Ese PIN ya está en uso por otro usuario activo.");
+    return;
+  }
+
+  const nuevosPermisos = {
+    mesas: document.getElementById("edit-perm-mesas").checked,
+    cocina: document.getElementById("edit-perm-cocina").checked,
+    caja: document.getElementById("edit-perm-caja").checked,
+    gastos: document.getElementById("edit-perm-gastos").checked,
+    inventario: document.getElementById("edit-perm-inventario").checked,
+    admin: document.getElementById("edit-perm-admin").checked
+  };
+
+  await updateDoc(doc(db, "usuarios", id), {
+    nombre,
+    pin,
+    permisos: nuevosPermisos
+  });
+
+  if (usuarioActual && usuarioActual.id === id) {
+    usuarioActual = { ...usuarioActual, nombre, pin, permisos: nuevosPermisos };
+    document.getElementById("header-user").textContent = nombre;
+  }
+
+  document.getElementById("modal-edit-usuario").classList.add("hidden");
+});
+
+window.cambiarPinUsuario = async (id) => {
+  const u = usuarios.find(x => x.id === id);
+  if (!u) return;
+  const nuevoPin = prompt(`Nuevo PIN (4 a 6 dígitos) para ${u.nombre}:`);
   if (nuevoPin === null) return;
   const pinLimpio = nuevoPin.trim();
 
@@ -795,18 +860,79 @@ window.cambiarPinUsuario = async (id, nombre) => {
     return;
   }
 
-  const duplicado = usuarios.some(u => u.id !== id && u.pin === pinLimpio && u.activo);
+  const duplicado = usuarios.some(x => x.id !== id && x.pin === pinLimpio && x.activo);
   if (duplicado) {
     alert("Ese PIN ya está en uso por otro usuario activo.");
     return;
   }
 
   await updateDoc(doc(db, "usuarios", id), { pin: pinLimpio });
-  alert(`PIN actualizado para ${nombre}.`);
+  alert(`PIN actualizado para ${u.nombre}.`);
 };
 
 window.toggleUsuario = async (id, activo) => {
   await updateDoc(doc(db, "usuarios", id), { activo });
+};
+
+window.eliminarUsuario = async (id) => {
+  const u = usuarios.find(x => x.id === id);
+  if (!u) return;
+  if (usuarioActual && usuarioActual.id === id) {
+    alert("No puedes eliminar el usuario con el que tienes la sesión abierta.");
+    return;
+  }
+  if (!confirm(`¿Eliminar permanentemente a "${u.nombre}"?`)) return;
+  await deleteDoc(doc(db, "usuarios", id));
+};
+
+// --- ADMIN: GESTIÓN DE MESAS (AGREGAR / ELIMINAR) ---
+document.getElementById("form-mesa").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const numero = document.getElementById("mesa-nueva-nombre").value.trim();
+  const ordenInput = document.getElementById("mesa-nueva-orden").value.trim();
+  const maxOrden = mesas.reduce((max, m) => Math.max(max, Number(m.orden || 0)), 0);
+  const orden = ordenInput ? Number(ordenInput) : maxOrden + 1;
+
+  if (!numero) return;
+  await addDoc(collection(db, "mesas"), { numero, orden });
+  e.target.reset();
+});
+
+function renderMesasAdmin() {
+  const cont = document.getElementById("lista-mesas-admin");
+  if (!cont) return;
+
+  if (!mesas.length) {
+    cont.innerHTML = `<p class="text-xs text-slate-500 italic py-2">No hay mesas registradas.</p>`;
+    return;
+  }
+
+  cont.innerHTML = mesas.map(m => {
+    const ocupada = comandasAbiertas.some(c => c.mesa_id === m.id);
+    return `
+      <div class="py-3 flex justify-between items-center gap-2">
+        <div>
+          <p class="font-bold text-slate-100">${m.numero} <span class="text-xs font-normal text-slate-400">• Orden: ${m.orden ?? 0}</span></p>
+          <p class="text-xs ${ocupada ? 'text-amber-300' : 'text-emerald-400'}">${ocupada ? 'Ocupada (con cuenta abierta)' : 'Libre'}</p>
+        </div>
+        <button onclick="window.eliminarMesa('${m.id}')"
+          class="px-3 py-1 rounded-lg text-xs font-bold ${ocupada ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/40'}">
+          Eliminar
+        </button>
+      </div>`;
+  }).join("");
+}
+
+window.eliminarMesa = async (id) => {
+  const m = mesas.find(x => x.id === id);
+  if (!m) return;
+  const ocupada = comandasAbiertas.some(c => c.mesa_id === id);
+  if (ocupada) {
+    alert(`No puedes eliminar "${m.numero}" porque tiene una cuenta abierta. Ciérrala primero.`);
+    return;
+  }
+  if (!confirm(`¿Eliminar "${m.numero}"?`)) return;
+  await deleteDoc(doc(db, "mesas", id));
 };
 
 // --- ADMIN: MENÚ ---
@@ -824,12 +950,12 @@ function renderMenuAdmin() {
   document.getElementById("lista-menu").innerHTML = productos.map(p => `
     <div class="py-2.5 flex justify-between items-center">
       <div>
-        <p class="font-semibold">${p.nombre}</p>
-        <p class="text-xs text-slate-500">Estación: ${p.estacion}</p>
+        <p class="font-semibold text-slate-100">${p.nombre}</p>
+        <p class="text-xs text-slate-400">Estación: ${p.estacion}</p>
       </div>
       <div class="flex items-center gap-3">
-        <span class="font-bold">${Q(p.precio)}</span>
-        <button onclick="window.borrarProd('${p.id}')" class="text-xs text-red-600 hover:underline">Eliminar</button>
+        <span class="font-bold text-amber-300">${Q(p.precio)}</span>
+        <button onclick="window.borrarProd('${p.id}')" class="text-xs text-rose-400 hover:underline">Eliminar</button>
       </div>
     </div>`).join("");
 }
