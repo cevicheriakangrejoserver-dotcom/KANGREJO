@@ -30,15 +30,98 @@ const puedeEditarPrecioEspecial = () => {
   return !!(p.admin || p.editar_precio);
 };
 
+const INVENTARIO_BASE = [
+  { area: "DON KANGREJO", nombre: "Agua Pura", unidad: "ud", stock_actual: 1, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "C. fanta naraja 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "C. fanta roja 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "C. fanta uva 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "C. Gaseosa coca lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "C. Gaseosa Coca-Cola", unidad: "ud", stock_actual: 10, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "C. sprite 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "Cigarros", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "Descuentos empleados", unidad: "ud", stock_actual: 24, stock_minimo: 0, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Arizona Sabores", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Bacardi", unidad: "ud", stock_actual: 46, stock_minimo: 5, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. cerveza artesanal", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza cabro extra", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Cabro reserva", unidad: "ud", stock_actual: 6, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Dorada Draff", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Gallo Bock", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Gallo Lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Gallo Vidrio", unidad: "ud", stock_actual: 58, stock_minimo: 10, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Heyneken", unidad: "ud", stock_actual: 5, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Cerveza Monte Carlo", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. cerveza tecate", unidad: "ud", stock_actual: 106, stock_minimo: 12, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Gaseosa Lemon", unidad: "ud", stock_actual: 25, stock_minimo: 4, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Gaseosa Orange", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Gaseosa Tiky", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. Marinero", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "G. mineral lata", unidad: "ud", stock_actual: 6, stock_minimo: 2, pedir_mas: 2 },
+  { area: "DON KANGREJO", nombre: "G. VUDÚ", unidad: "ud", stock_actual: 7, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. California y Té", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Cerveza Corona", unidad: "ud", stock_actual: 11, stock_minimo: 3, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Cerveza corona Lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Cerveza coronita vidrio", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Cerveza modelo black", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Cerveza Modelo lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Cerveza Stella Artois", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Chispuditas", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Ting Toronja", unidad: "ud", stock_actual: 14, stock_minimo: 3, pedir_mas: 1 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa 7up", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Grapete", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa mineral", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa mirinda", unidad: "ud", stock_actual: 7, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Naranjada con Soda 600", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 1 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Pepsi-Cola", unidad: "ud", stock_actual: 23, stock_minimo: 4, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Pespi black", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Pet Grapete 600ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Pet ting 600ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa Rica piña 600ml", unidad: "ud", stock_actual: 15, stock_minimo: 3, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa rica roja 600ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Gaseosa salutari de Toronja", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. Octavo", unidad: "ud", stock_actual: 38, stock_minimo: 5, pedir_mas: 0 },
+  { area: "DON KANGREJO", nombre: "P. zacapa", unidad: "ud", stock_actual: 6, stock_minimo: 2, pedir_mas: 0 },
+  { area: "FOOD", nombre: "camarones con cascara", unidad: "ud", stock_actual: 12, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "camarones sin cascar", unidad: "ud", stock_actual: 10, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "caldos de marisco P", unidad: "ud", stock_actual: 16, stock_minimo: 5, pedir_mas: 0 },
+  { area: "FOOD", nombre: "caldos de Marisco M", unidad: "ud", stock_actual: 13, stock_minimo: 5, pedir_mas: 0 },
+  { area: "FOOD", nombre: "filete de pescado", unidad: "ud", stock_actual: 4, stock_minimo: 5, pedir_mas: 5 },
+  { area: "FOOD", nombre: "Deditos de pescado", unidad: "ud", stock_actual: 6, stock_minimo: 3, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Mojaras", unidad: "ud", stock_actual: 9, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Mejiones", unidad: "ud", stock_actual: 3, stock_minimo: 12, pedir_mas: 12 },
+  { area: "FOOD", nombre: "Puyaso 6.5 onz", unidad: "ud", stock_actual: 0, stock_minimo: 8, pedir_mas: 8 },
+  { area: "FOOD", nombre: "Puyaso 5 onz", unidad: "ud", stock_actual: 0, stock_minimo: 8, pedir_mas: 8 },
+  { area: "FOOD", nombre: "lomito 6.5 onz", unidad: "ud", stock_actual: 3, stock_minimo: 6, pedir_mas: 6 },
+  { area: "FOOD", nombre: "Lomito de Pincho", unidad: "ud", stock_actual: 39, stock_minimo: 8, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Fajitas", unidad: "ud", stock_actual: 33, stock_minimo: 8, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Filete de Adobado", unidad: "ud", stock_actual: 10, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Adobado de taco", unidad: "ud", stock_actual: 13, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Filete de pollo", unidad: "ud", stock_actual: 5, stock_minimo: 6, pedir_mas: 6 },
+  { area: "FOOD", nombre: "Deditos de pollo", unidad: "ud", stock_actual: 6, stock_minimo: 3, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Chorizo Parilleros", unidad: "ud", stock_actual: 9, stock_minimo: 10, pedir_mas: 10 },
+  { area: "FOOD", nombre: "caldo de pata", unidad: "ud", stock_actual: 12, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "chorizos y longaniza", unidad: "ud", stock_actual: 12, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "papas fritas", unidad: "ud", stock_actual: 30, stock_minimo: 8, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Alitas", unidad: "ud", stock_actual: 5, stock_minimo: 10, pedir_mas: 10 },
+  { area: "FOOD", nombre: "Tortas de hamburgues", unidad: "ud", stock_actual: 39, stock_minimo: 8, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Nachos", unidad: "ud", stock_actual: 7, stock_minimo: 4, pedir_mas: 0 },
+  { area: "FOOD", nombre: "Pan Hamburguesa", unidad: "ud", stock_actual: 36, stock_minimo: 8, pedir_mas: 0 },
+  { area: "FOOD", nombre: "base de boloñesa", unidad: "ud", stock_actual: 1, stock_minimo: 1, pedir_mas: 0 },
+  { area: "FOOD", nombre: "base de frijoles charos", unidad: "ud", stock_actual: 2, stock_minimo: 1, pedir_mas: 0 },
+  { area: "FOOD", nombre: "base de caldo de marisco", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 }
+];
+
 // --- SESIÓN PARA TELÉFONO COMPARTIDO (sessionStorage + 4 horas) ---
 const SESSION_KEY = "kangrejo_session";
 const SESSION_HOURS = 4;
 
 function guardarSesion(usuario) {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-    usuario,
-    expira: Date.now() + SESSION_HOURS * 60 * 60 * 1000
-  }));
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      usuario,
+      expira: Date.now() + SESSION_HOURS * 60 * 60 * 1000
+    }));
+  } catch {}
 }
 
 function leerSesion() {
@@ -46,7 +129,7 @@ function leerSesion() {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (!data?.usuario || Date.now() > data.expira) {
+    if (!data?.usuario?.id || Date.now() > data.expira) {
       sessionStorage.removeItem(SESSION_KEY);
       return null;
     }
@@ -121,9 +204,7 @@ async function refrescarPermisosUsuario() {
       guardarSesion(usuarioActual);
       document.getElementById("header-user").textContent = usuarioActual.nombre;
     }
-  } catch (err) {
-    console.warn("No se pudo refrescar usuario:", err);
-  }
+  } catch {}
 }
 
 function aplicarPermisosUI() {
@@ -146,27 +227,30 @@ function aplicarPermisosUI() {
 function iniciarApp() {
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
-  document.getElementById("header-user").textContent = usuarioActual.nombre;
+  document.getElementById("header-user").textContent = usuarioActual?.nombre || "";
   aplicarPermisosUI();
 
-  const p = usuarioActual.permisos || {};
+  const p = usuarioActual?.permisos || {};
   if (p.cocina && !p.admin && !p.mesas) mostrarTab("cocina");
   else if (p.admin || p.mesas) mostrarTab("mesas");
   else mostrarTab("admin");
 
   suscribirTiempoReal();
-  refrescarPermisosUsuario().then(() => {
+  setTimeout(async () => {
+    await refrescarPermisosUsuario();
     aplicarPermisosUI();
+    renderMesas();
     renderCocina();
     renderInventarioAdmin();
     renderResumenAdmin();
-  });
+  }, 150);
 }
 
 const sesionGuardada = leerSesion();
 if (sesionGuardada) {
   usuarioActual = sesionGuardada;
-  iniciarApp();
+  window.addEventListener("DOMContentLoaded", iniciarApp, { once: true });
+  if (document.readyState !== "loading") iniciarApp();
 }
 
 document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => mostrarTab(b.dataset.tab)));
@@ -199,7 +283,7 @@ function suscribirTiempoReal() {
   const onErr = (col) => (err) => {
     console.error(`Snapshot ${col}:`, err);
     if (col === "mesas" && gridMesas) {
-      gridMesas.innerHTML = `<p class="text-sm text-rose-400 col-span-full py-4">No se pudieron cargar las mesas. Revisa conexión o reglas de Firestore.</p>`;
+      gridMesas.innerHTML = `<p class="text-sm text-rose-400 col-span-full py-4">No se pudieron cargar las mesas. <button type="button" onclick="location.reload()" class="underline font-bold">Reintentar</button></p>`;
     }
   };
 
@@ -580,7 +664,20 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Resumen_DonKangrejo_${fechaCorteFiltro || "TODO"}.csv`; a.click();
 });
 
-// Inventario (solo Admin ve y edita "Pedir más")
+// Inventario (solo Admin ve y edita "Pedir más" + seed base)
+document.getElementById("btn-seed-inventario")?.addEventListener("click", async () => {
+  if (!usuarioActual?.permisos?.admin) return alert("Solo Admin puede cargar el inventario base.");
+  if (!confirm("¿Cargar los insumos de Don Kangrejo y Food que aún no existan en inventario?")) return;
+  const existentes = new Set(inventario.map((i) => String(i.nombre || "").trim().toLowerCase()));
+  let creados = 0;
+  for (const item of INVENTARIO_BASE) {
+    if (existentes.has(item.nombre.toLowerCase())) continue;
+    await addDoc(collection(db, "inventario"), item);
+    creados++;
+  }
+  alert(`Listo: se agregaron ${creados} insumos nuevos.`);
+});
+
 document.getElementById("form-inv").addEventListener("submit", async (e) => {
   e.preventDefault();
   const esAdmin = !!usuarioActual?.permisos?.admin;
