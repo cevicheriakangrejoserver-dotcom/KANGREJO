@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
-  onSnapshot, query, where, getDocs, serverTimestamp
+  onSnapshot, query, where, getDocs, getDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -25,16 +25,20 @@ const Q = (n) => `Q${Number(n || 0).toFixed(2)}`;
 const fechaLocalStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const obtenerFechaComanda = (c) => c.fecha_corte || (c.cerrada_en?.toDate ? fechaLocalStr(c.cerrada_en.toDate()) : "");
 
+const puedeEditarPrecioEspecial = () => {
+  const p = usuarioActual?.permisos || {};
+  return !!(p.admin || p.editar_precio);
+};
+
 // --- SESIÓN PARA TELÉFONO COMPARTIDO (sessionStorage + 4 horas) ---
 const SESSION_KEY = "kangrejo_session";
 const SESSION_HOURS = 4;
 
 function guardarSesion(usuario) {
-  const data = {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({
     usuario,
     expira: Date.now() + SESSION_HOURS * 60 * 60 * 1000
-  };
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  }));
 }
 
 function leerSesion() {
@@ -93,30 +97,72 @@ document.getElementById("btn-login").addEventListener("click", async () => {
   const errEl = document.getElementById("login-error");
   errEl.classList.add("hidden");
   if (!pin) return;
-  const snap = await getDocs(query(collection(db, "usuarios"), where("pin", "==", pin), where("activo", "==", true)));
-  if (snap.empty) { errEl.textContent = "PIN inválido o usuario desactivado."; errEl.classList.remove("hidden"); return; }
-  usuarioActual = { id: snap.docs[0].id, ...snap.docs[0].data() };
-  guardarSesion(usuarioActual);
-  document.getElementById("login-pin").value = "";
-  iniciarApp();
+  try {
+    const snap = await getDocs(query(collection(db, "usuarios"), where("pin", "==", pin), where("activo", "==", true)));
+    if (snap.empty) { errEl.textContent = "PIN inválido o usuario desactivado."; errEl.classList.remove("hidden"); return; }
+    usuarioActual = { id: snap.docs[0].id, ...snap.docs[0].data() };
+    guardarSesion(usuarioActual);
+    document.getElementById("login-pin").value = "";
+    iniciarApp();
+  } catch (err) {
+    console.error("Login error:", err);
+    errEl.textContent = "Error al conectar con Firebase.";
+    errEl.classList.remove("hidden");
+  }
 });
 document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
+
+async function refrescarPermisosUsuario() {
+  if (!usuarioActual?.id) return;
+  try {
+    const snap = await getDoc(doc(db, "usuarios", usuarioActual.id));
+    if (snap.exists()) {
+      usuarioActual = { id: snap.id, ...snap.data() };
+      guardarSesion(usuarioActual);
+      document.getElementById("header-user").textContent = usuarioActual.nombre;
+    }
+  } catch (err) {
+    console.warn("No se pudo refrescar usuario:", err);
+  }
+}
+
+function aplicarPermisosUI() {
+  const p = usuarioActual?.permisos || {};
+  document.querySelector('[data-tab="mesas"]').classList.toggle("hidden", !(p.mesas || p.admin));
+  document.querySelector('[data-tab="cocina"]').classList.toggle("hidden", !(p.cocina || p.admin));
+  document.querySelector('[data-tab="admin"]').classList.toggle("hidden", !(p.admin || p.gastos || p.inventario || p.caja));
+
+  const precioEsp = document.getElementById("input-precio-especial");
+  if (precioEsp) {
+    const permitido = puedeEditarPrecioEspecial();
+    precioEsp.disabled = !permitido;
+    precioEsp.value = "";
+    precioEsp.placeholder = permitido ? "Precio esp. Q" : "Solo Admin";
+    precioEsp.classList.toggle("opacity-50", !permitido);
+    precioEsp.classList.toggle("cursor-not-allowed", !permitido);
+  }
+}
 
 function iniciarApp() {
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
   document.getElementById("header-user").textContent = usuarioActual.nombre;
+  aplicarPermisosUI();
+
   const p = usuarioActual.permisos || {};
-  document.querySelector('[data-tab="mesas"]').classList.toggle("hidden", !(p.mesas || p.admin));
-  document.querySelector('[data-tab="cocina"]').classList.toggle("hidden", !(p.cocina || p.admin));
-  document.querySelector('[data-tab="admin"]').classList.toggle("hidden", !(p.admin || p.gastos || p.inventario || p.caja));
   if (p.cocina && !p.admin && !p.mesas) mostrarTab("cocina");
   else if (p.admin || p.mesas) mostrarTab("mesas");
   else mostrarTab("admin");
+
   suscribirTiempoReal();
+  refrescarPermisosUsuario().then(() => {
+    aplicarPermisosUI();
+    renderCocina();
+    renderInventarioAdmin();
+    renderResumenAdmin();
+  });
 }
 
-// Restaurar sesión si sigue vigente al refrescar
 const sesionGuardada = leerSesion();
 if (sesionGuardada) {
   usuarioActual = sesionGuardada;
@@ -143,24 +189,52 @@ document.querySelectorAll(".admin-tab-btn").forEach((b) => b.addEventListener("c
 
 let suscrito = false;
 function suscribirTiempoReal() {
-  if (suscrito) return; suscrito = true;
-  onSnapshot(collection(db, "mesas"), (s) => { mesas = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden || 0) - (b.orden || 0)); renderMesas(); renderMesasAdmin(); });
-  onSnapshot(collection(db, "productos"), (s) => { productos = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderSelectProductos(); renderMenuAdmin(); });
+  if (suscrito) return;
+  suscrito = true;
+  const gridMesas = document.getElementById("grid-mesas");
+  if (gridMesas && !mesas.length) {
+    gridMesas.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6">Cargando mesas...</p>`;
+  }
+
+  const onErr = (col) => (err) => {
+    console.error(`Snapshot ${col}:`, err);
+    if (col === "mesas" && gridMesas) {
+      gridMesas.innerHTML = `<p class="text-sm text-rose-400 col-span-full py-4">No se pudieron cargar las mesas. Revisa conexión o reglas de Firestore.</p>`;
+    }
+  };
+
+  onSnapshot(collection(db, "mesas"), (s) => { mesas = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden || 0) - (b.orden || 0)); renderMesas(); renderMesasAdmin(); }, onErr("mesas"));
+  onSnapshot(collection(db, "productos"), (s) => { productos = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderSelectProductos(); renderMenuAdmin(); }, onErr("productos"));
   onSnapshot(collection(db, "comandas"), (s) => {
     const all = s.docs.map((d) => ({ id: d.id, ...d.data() }));
     comandasAbiertas = all.filter((c) => c.estado === "abierta");
     comandasCerradas = all.filter((c) => c.estado === "cerrada");
     renderMesas(); renderMesasAdmin(); renderResumenAdmin();
-  });
-  onSnapshot(collection(db, "comanda_items"), (s) => { comandaItems = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderCocina(); if (mesaSeleccionada) renderDetalleMesa(); renderResumenAdmin(); });
-  onSnapshot(collection(db, "gastos"), (s) => { gastos = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderResumenAdmin(); });
-  onSnapshot(collection(db, "inventario"), (s) => { inventario = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderInventarioAdmin(); });
-  onSnapshot(collection(db, "usuarios"), (s) => { usuarios = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderUsuariosAdmin(); });
+  }, onErr("comandas"));
+  onSnapshot(collection(db, "comanda_items"), (s) => { comandaItems = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderCocina(); if (mesaSeleccionada) renderDetalleMesa(); renderResumenAdmin(); }, onErr("comanda_items"));
+  onSnapshot(collection(db, "gastos"), (s) => { gastos = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderResumenAdmin(); }, onErr("gastos"));
+  onSnapshot(collection(db, "inventario"), (s) => { inventario = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderInventarioAdmin(); }, onErr("inventario"));
+  onSnapshot(collection(db, "usuarios"), (s) => {
+    usuarios = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const yo = usuarios.find((u) => u.id === usuarioActual?.id);
+    if (yo) {
+      usuarioActual = yo;
+      guardarSesion(usuarioActual);
+      aplicarPermisosUI();
+    }
+    renderUsuariosAdmin();
+  }, onErr("usuarios"));
 }
 
 // Mesas
 function renderMesas() {
-  document.getElementById("grid-mesas").innerHTML = mesas.map((m) => {
+  const grid = document.getElementById("grid-mesas");
+  if (!grid) return;
+  if (!mesas.length) {
+    grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6">No hay mesas registradas todavía.</p>`;
+    return;
+  }
+  grid.innerHTML = mesas.map((m) => {
     const ab = comandasAbiertas.find((c) => c.mesa_id === m.id);
     return `<button onclick="window.abrirMesa('${m.id}')" class="p-5 rounded-2xl border-2 text-left shadow-sm ${ab ? "bg-amber-50 dark:bg-amber-950/35 border-amber-500" : "bg-white dark:bg-slate-900 border-emerald-500/70"}">
       <div class="flex justify-between"><span class="font-extrabold text-lg">${m.numero}</span><span class="text-xs px-2 py-0.5 rounded-full font-bold ${ab ? "bg-amber-200 text-amber-950" : "bg-emerald-100 text-emerald-900"}">${ab ? "Ocupada" : "Libre"}</span></div>
@@ -172,6 +246,7 @@ function renderMesas() {
 window.abrirMesa = (id) => {
   mesaSeleccionada = mesas.find((m) => m.id === id);
   if (!mesaSeleccionada) return;
+  aplicarPermisosUI();
   document.getElementById("modal-mesa-titulo").textContent = `⚓ ${mesaSeleccionada.numero}`;
   document.getElementById("modal-mesa").classList.remove("hidden");
   renderDetalleMesa();
@@ -279,8 +354,15 @@ document.getElementById("btn-enviar-pedido").addEventListener("click", async () 
   const prod = productos.find((p) => p.id === document.getElementById("select-producto").value);
   if (!prod) return;
   const cantidad = Math.max(1, Number(document.getElementById("input-cantidad").value || 1));
-  const precioEspRaw = document.getElementById("input-precio-especial").value.trim();
-  const precioUnit = precioEspRaw !== "" ? Math.max(0, Number(precioEspRaw)) : Number(prod.precio);
+  const precioEspEl = document.getElementById("input-precio-especial");
+  const precioEspRaw = precioEspEl.value.trim();
+  const usoEspecial = precioEspRaw !== "" && puedeEditarPrecioEspecial();
+  if (precioEspRaw !== "" && !puedeEditarPrecioEspecial()) {
+    alert("Solo Admin (o quien tenga permiso de precio especial) puede cambiar el precio.");
+    precioEspEl.value = "";
+    return;
+  }
+  const precioUnit = usoEspecial ? Math.max(0, Number(precioEspRaw)) : Number(prod.precio);
   const notas = document.getElementById("input-notas").value.trim();
 
   let comanda = comandasAbiertas.find((c) => c.mesa_id === mesaSeleccionada.id);
@@ -291,10 +373,11 @@ document.getElementById("btn-enviar-pedido").addEventListener("click", async () 
   }
   await addDoc(collection(db, "comanda_items"), {
     comanda_id: comandaId, mesa_numero: mesaSeleccionada.numero, producto_nombre: prod.nombre, estacion: prod.estacion,
-    cantidad, precio_unitario: precioUnit, precio_especial: precioEspRaw !== "", notas,
-    mesero_id: usuarioActual.id, mesero_nombre: usuarioActual.nombre, estado: "pendiente", creado_en: Date.now()
+    cantidad, precio_unitario: precioUnit, precio_especial: usoEspecial, notas,
+    mesero_id: usuarioActual.id, mesero_nombre: usuarioActual.nombre,
+    estado: "pendiente", descontado_inv: false, creado_en: Date.now()
   });
-  document.getElementById("input-precio-especial").value = "";
+  precioEspEl.value = "";
   document.getElementById("input-notas").value = "";
   document.getElementById("input-cantidad").value = "1";
 });
@@ -341,7 +424,7 @@ document.getElementById("btn-cobrar-mesa").addEventListener("click", async () =>
   mesaSeleccionada = null;
 });
 
-// Órdenes (solo cocina puede marcar listo; admin verifica en Resumen/Mesa)
+// Órdenes + descuento automático al despachar
 document.getElementById("select-orden-vista").addEventListener("change", (e) => { ordenVista = e.target.value; renderCocina(); });
 document.querySelectorAll(".est-btn").forEach((b) => b.addEventListener("click", () => {
   estacionFiltro = b.dataset.estacion;
@@ -364,12 +447,37 @@ function renderCocina() {
         <div class="mt-4">${esCocina
           ? (i.estado === "pendiente"
             ? `<button onclick="window.cambiarEstadoItem('${i.id}','en_preparacion')" class="w-full min-h-[42px] bg-amber-500 text-slate-950 font-extrabold rounded-xl text-sm">Preparar</button>`
-            : `<button onclick="window.cambiarEstadoItem('${i.id}','listo')" class="w-full min-h-[42px] bg-emerald-600 text-white font-extrabold rounded-xl text-sm">Marcar Listo</button>`)
+            : `<button onclick="window.cambiarEstadoItem('${i.id}','listo')" class="w-full min-h-[42px] bg-emerald-600 text-white font-extrabold rounded-xl text-sm">Despachar / Marcar Listo</button>`)
           : `<p class="text-xs text-slate-500 italic text-center py-2">Solo Cocina puede marcar listo (Admin verifica al cerrar).</p>`}</div>
       </div>`).join("")
     : `<p class="text-slate-500 text-sm col-span-full">No hay órdenes pendientes.</p>`;
 }
-window.cambiarEstadoItem = async (id, estado) => { if (!usuarioActual?.permisos?.cocina) return alert("Solo el perfil de Cocina puede marcar listo."); await updateDoc(doc(db, "comanda_items", id), { estado }); };
+
+async function descontarInventarioPorItem(item) {
+  if (!item || item.descontado_inv) return;
+  const cant = Number(item.cantidad || 0);
+  if (cant <= 0) return;
+  const nombreObj = String(item.producto_nombre || "").trim().toLowerCase();
+  const invMatch = inventario.find((x) =>
+    (item.inventario_id && x.id === item.inventario_id) ||
+    String(x.nombre || "").trim().toLowerCase() === nombreObj
+  );
+  if (!invMatch) return;
+  const nuevoStock = Math.max(0, Number(invMatch.stock_actual || 0) - cant);
+  await updateDoc(doc(db, "inventario", invMatch.id), { stock_actual: nuevoStock });
+}
+
+window.cambiarEstadoItem = async (id, estado) => {
+  if (!usuarioActual?.permisos?.cocina) return alert("Solo el perfil de Cocina puede marcar listo.");
+  const item = comandaItems.find((x) => x.id === id);
+  const updates = { estado };
+  if (estado === "listo" && item && !item.descontado_inv) {
+    await descontarInventarioPorItem(item);
+    updates.descontado_inv = true;
+    updates.despachado_en = Date.now();
+  }
+  await updateDoc(doc(db, "comanda_items", id), updates);
+};
 
 // Admin Resumen + Editar/Eliminar órdenes + Excel resumido
 document.getElementById("form-gasto").addEventListener("submit", async (e) => {
@@ -472,23 +580,139 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Resumen_DonKangrejo_${fechaCorteFiltro || "TODO"}.csv`; a.click();
 });
 
-// Inventario (crear, +/-, editar, eliminar)
-document.getElementById("form-inv").addEventListener("submit", async (e) => { e.preventDefault(); await addDoc(collection(db, "inventario"), { nombre: document.getElementById("inv-nombre").value.trim(), unidad: document.getElementById("inv-unidad").value.trim(), stock_actual: Number(document.getElementById("inv-actual").value), stock_minimo: Number(document.getElementById("inv-min").value) }); e.target.reset(); });
+// Inventario (solo Admin ve y edita "Pedir más")
+document.getElementById("form-inv").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const esAdmin = !!usuarioActual?.permisos?.admin;
+  const pedirMasPrompt = esAdmin ? Number(prompt("Cantidad para pedir más (0 si no aplica):", "0") || 0) : 0;
+  await addDoc(collection(db, "inventario"), {
+    nombre: document.getElementById("inv-nombre").value.trim(),
+    unidad: document.getElementById("inv-unidad").value.trim(),
+    stock_actual: Number(document.getElementById("inv-actual").value),
+    stock_minimo: Number(document.getElementById("inv-min").value),
+    pedir_mas: Math.max(0, pedirMasPrompt)
+  });
+  e.target.reset();
+});
+
 function renderInventarioAdmin() {
+  const esAdmin = !!usuarioActual?.permisos?.admin;
   const bajos = inventario.filter((i) => Number(i.stock_actual) <= Number(i.stock_minimo));
   document.getElementById("badge-stock-nav").classList.toggle("hidden", !bajos.length);
   document.getElementById("badge-stock-tab").classList.toggle("hidden", !bajos.length);
-  document.getElementById("lista-inventario").innerHTML = `<table class="w-full text-sm text-left"><thead><tr><th class="p-2">Insumo</th><th class="p-2">Actual</th><th class="p-2">Mín.</th><th class="p-2 text-right">Acciones</th></tr></thead><tbody>${inventario.map((i) => `<tr><td class="p-2 font-semibold">${i.nombre}</td><td class="p-2">${i.stock_actual} ${i.unidad}</td><td class="p-2">${i.stock_minimo} ${i.unidad}</td><td class="p-2 text-right space-x-1"><button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) - 1})" class="px-2 py-1 bg-slate-200 dark:bg-slate-800 rounded font-bold">-</button><button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) + 1})" class="px-2 py-1 bg-amber-500 text-slate-950 rounded font-bold">+</button><button onclick="window.abrirEditarInventario('${i.id}')" class="px-2 py-1 bg-sky-100 text-sky-900 rounded text-xs font-bold">Editar</button><button onclick="window.eliminarInventario('${i.id}')" class="px-2 py-1 bg-rose-100 text-rose-900 rounded text-xs font-bold">Eliminar</button></td></tr>`).join("")}</tbody></table>`;
-}
-window.ajustarStock = async (id, n) => updateDoc(doc(db, "inventario", id), { stock_actual: Math.max(0, n) });
-window.abrirEditarInventario = (id) => { const x = inventario.find((i) => i.id === id); if (!x) return; document.getElementById("edit-inv-id").value = x.id; document.getElementById("edit-inv-nombre").value = x.nombre; document.getElementById("edit-inv-unidad").value = x.unidad; document.getElementById("edit-inv-actual").value = x.stock_actual; document.getElementById("edit-inv-min").value = x.stock_minimo; document.getElementById("modal-edit-inv").classList.remove("hidden"); };
-document.getElementById("btn-cerrar-modal-inv").addEventListener("click", () => document.getElementById("modal-edit-inv").classList.add("hidden"));
-document.getElementById("form-edit-inv").addEventListener("submit", async (e) => { e.preventDefault(); await updateDoc(doc(db, "inventario", document.getElementById("edit-inv-id").value), { nombre: document.getElementById("edit-inv-nombre").value.trim(), unidad: document.getElementById("edit-inv-unidad").value.trim(), stock_actual: Number(document.getElementById("edit-inv-actual").value), stock_minimo: Number(document.getElementById("edit-inv-min").value) }); document.getElementById("modal-edit-inv").classList.add("hidden"); });
-window.eliminarInventario = async (id) => { if (!confirm("¿Eliminar insumo?")) return; await deleteDoc(doc(db, "inventario", id)); };
+  const banner = document.getElementById("alerta-stock-banner");
+  if (bajos.length) {
+    banner.classList.remove("hidden");
+    banner.textContent = `⚠️ Stock bajo: ${bajos.map((b) => `${b.nombre} (${b.stock_actual} ${b.unidad}${esAdmin && Number(b.pedir_mas || 0) > 0 ? ` • Pedir: ${b.pedir_mas}` : ""})`).join(", ")}`;
+  } else {
+    banner.classList.add("hidden");
+  }
 
-// Usuarios, Mesas, Menú con buscador
-document.getElementById("form-usuario").addEventListener("submit", async (e) => { e.preventDefault(); await addDoc(collection(db, "usuarios"), { nombre: document.getElementById("usr-nombre").value.trim(), pin: document.getElementById("usr-pin").value.trim(), activo: true, permisos: { mesas: document.getElementById("perm-mesas").checked, cocina: document.getElementById("perm-cocina").checked, caja: document.getElementById("perm-caja").checked, gastos: document.getElementById("perm-gastos").checked, inventario: document.getElementById("perm-inventario").checked, admin: document.getElementById("perm-admin").checked } }); e.target.reset(); });
-function renderUsuariosAdmin() { document.getElementById("lista-usuarios").innerHTML = usuarios.map((u) => `<div class="py-2.5 flex justify-between items-center"><div><p class="font-bold">${u.nombre} <span class="text-xs text-amber-600">PIN ${u.pin}</span></p></div>${usuarioActual?.id !== u.id ? `<button onclick="window.eliminarUsuario('${u.id}')" class="px-3 py-1 rounded bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button>` : `<span class="text-xs text-slate-400">Sesión actual</span>`}</div>`).join(""); }
+  document.getElementById("lista-inventario").innerHTML = `<table class="w-full text-sm text-left">
+    <thead><tr><th class="p-2">Insumo</th><th class="p-2">Actual</th><th class="p-2">Mín.</th>${esAdmin ? '<th class="p-2">Pedir más</th>' : ''}<th class="p-2 text-right">Acciones</th></tr></thead>
+    <tbody>${inventario.map((i) => {
+      const pedir = Number(i.pedir_mas || 0);
+      return `<tr>
+        <td class="p-2 font-semibold">${i.nombre}</td>
+        <td class="p-2">${i.stock_actual} ${i.unidad}</td>
+        <td class="p-2">${i.stock_minimo} ${i.unidad}</td>
+        ${esAdmin ? `<td class="p-2 font-bold text-amber-700 dark:text-amber-300">${pedir > 0 ? `${pedir} ${i.unidad}` : "-"}</td>` : ""}
+        <td class="p-2 text-right space-x-1">
+          <button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) - 1})" class="px-2 py-1 bg-slate-200 dark:bg-slate-800 rounded font-bold">-</button>
+          <button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) + 1})" class="px-2 py-1 bg-amber-500 text-slate-950 rounded font-bold">+</button>
+          ${esAdmin ? `<button onclick="window.abrirEditarInventario('${i.id}')" class="px-2 py-1 bg-sky-100 text-sky-900 rounded text-xs font-bold">Editar</button><button onclick="window.eliminarInventario('${i.id}')" class="px-2 py-1 bg-rose-100 text-rose-900 rounded text-xs font-bold">Eliminar</button>` : ""}
+        </td>
+      </tr>`;
+    }).join("")}</tbody></table>`;
+}
+
+window.ajustarStock = async (id, n) => updateDoc(doc(db, "inventario", id), { stock_actual: Math.max(0, n) });
+
+window.abrirEditarInventario = (id) => {
+  if (!usuarioActual?.permisos?.admin) return alert("Solo Admin puede editar inventario.");
+  const x = inventario.find((i) => i.id === id);
+  if (!x) return;
+  document.getElementById("edit-inv-id").value = x.id;
+  document.getElementById("edit-inv-nombre").value = x.nombre;
+  document.getElementById("edit-inv-unidad").value = x.unidad;
+  document.getElementById("edit-inv-actual").value = x.stock_actual;
+  document.getElementById("edit-inv-min").value = x.stock_minimo;
+  const form = document.getElementById("form-edit-inv");
+  let pedirInput = document.getElementById("edit-inv-pedir");
+  if (!pedirInput) {
+    pedirInput = document.createElement("input");
+    pedirInput.id = "edit-inv-pedir";
+    pedirInput.type = "number";
+    pedirInput.step = "0.1";
+    pedirInput.min = "0";
+    pedirInput.placeholder = "Cantidad para pedir más";
+    pedirInput.className = "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-950 text-sm gold-ring";
+    form.insertBefore(pedirInput, form.querySelector("button"));
+  }
+  pedirInput.value = x.pedir_mas ?? 0;
+  document.getElementById("modal-edit-inv").classList.remove("hidden");
+};
+
+document.getElementById("btn-cerrar-modal-inv").addEventListener("click", () => document.getElementById("modal-edit-inv").classList.add("hidden"));
+document.getElementById("form-edit-inv").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!usuarioActual?.permisos?.admin) return;
+  const pedir = Math.max(0, Number(document.getElementById("edit-inv-pedir")?.value || 0));
+  await updateDoc(doc(db, "inventario", document.getElementById("edit-inv-id").value), {
+    nombre: document.getElementById("edit-inv-nombre").value.trim(),
+    unidad: document.getElementById("edit-inv-unidad").value.trim(),
+    stock_actual: Number(document.getElementById("edit-inv-actual").value),
+    stock_minimo: Number(document.getElementById("edit-inv-min").value),
+    pedir_mas: pedir
+  });
+  document.getElementById("modal-edit-inv").classList.add("hidden");
+});
+window.eliminarInventario = async (id) => { if (!usuarioActual?.permisos?.admin) return; if (!confirm("¿Eliminar insumo?")) return; await deleteDoc(doc(db, "inventario", id)); };
+
+// Usuarios con toggle de permiso para editar precio especial
+document.getElementById("form-usuario").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await addDoc(collection(db, "usuarios"), {
+    nombre: document.getElementById("usr-nombre").value.trim(),
+    pin: document.getElementById("usr-pin").value.trim(),
+    activo: true,
+    permisos: {
+      mesas: document.getElementById("perm-mesas").checked,
+      cocina: document.getElementById("perm-cocina").checked,
+      caja: document.getElementById("perm-caja").checked,
+      gastos: document.getElementById("perm-gastos").checked,
+      inventario: document.getElementById("perm-inventario").checked,
+      admin: document.getElementById("perm-admin").checked,
+      editar_precio: false
+    }
+  });
+  e.target.reset();
+});
+
+function renderUsuariosAdmin() {
+  const esAdmin = !!usuarioActual?.permisos?.admin;
+  document.getElementById("lista-usuarios").innerHTML = usuarios.map((u) => {
+    const canPrice = !!(u.permisos?.admin || u.permisos?.editar_precio);
+    return `<div class="py-2.5 flex flex-wrap justify-between items-center gap-2">
+      <div>
+        <p class="font-bold">${u.nombre} <span class="text-xs text-amber-600">PIN ${u.pin}</span></p>
+        <p class="text-[11px] text-slate-500">Precio especial: ${canPrice ? "Habilitado" : "Bloqueado"}</p>
+      </div>
+      <div class="flex gap-1.5 items-center">
+        ${esAdmin && !u.permisos?.admin ? `<button onclick="window.togglePermisoPrecio('${u.id}', ${!u.permisos?.editar_precio})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-950 text-xs font-bold">${u.permisos?.editar_precio ? "Quitar precio esp." : "Dar precio esp."}</button>` : ""}
+        ${usuarioActual?.id !== u.id ? `<button onclick="window.eliminarUsuario('${u.id}')" class="px-3 py-1 rounded bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button>` : `<span class="text-xs text-slate-400">Sesión actual</span>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+window.togglePermisoPrecio = async (id, valor) => {
+  if (!usuarioActual?.permisos?.admin) return;
+  const u = usuarios.find((x) => x.id === id);
+  if (!u) return;
+  await updateDoc(doc(db, "usuarios", id), { permisos: { ...(u.permisos || {}), editar_precio: !!valor } });
+};
+
 window.eliminarUsuario = async (id) => { if (confirm("¿Eliminar usuario?")) await deleteDoc(doc(db, "usuarios", id)); };
 
 document.getElementById("form-mesa").addEventListener("submit", async (e) => { e.preventDefault(); await addDoc(collection(db, "mesas"), { numero: document.getElementById("mesa-nueva-nombre").value.trim(), orden: Number(document.getElementById("mesa-nueva-orden").value || mesas.length + 1) }); e.target.reset(); });
