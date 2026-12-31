@@ -163,41 +163,55 @@ function iniciarApp() {
   else mostrarTab("admin");
 
   suscribirTiempoReal();
-  cargarMesasFallback();
+  renderMesas();
+  renderCocina();
+  renderInventarioAdmin();
+  renderResumenAdmin();
   setTimeout(async () => {
     await refrescarPermisosUsuario();
     aplicarPermisosUI();
-    renderMesas();
-    renderCocina();
-    renderInventarioAdmin();
-    renderResumenAdmin();
   }, 150);
 }
 
-async function cargarMesasFallback() {
+async function restaurarSesionSegura() {
+  const sesion = leerSesion();
+  if (!sesion) return;
+
+  usuarioActual = sesion;
+  document.getElementById("view-login")?.classList.add("hidden");
+  document.getElementById("view-app")?.classList.remove("hidden");
+  document.getElementById("header-user").textContent = usuarioActual.nombre || "";
+
+  const gridMesas = document.getElementById("grid-mesas");
+  if (gridMesas) {
+    gridMesas.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6">Reconectando mesas...</p>`;
+  }
+
   try {
-    const snap = await getDocs(collection(db, "mesas"));
-    if (!snap.empty && !mesas.length) {
-      mesas = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden || 0) - (b.orden || 0));
-      renderMesas();
-      renderMesasAdmin();
-    }
-  } catch {}
+    const snap = await Promise.race([
+      getDocs(collection(db, "mesas")),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
+    ]);
+    mesas = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden || 0) - (b.orden || 0));
+    iniciarApp();
+  } catch {
+    sessionStorage.removeItem(SESSION_KEY);
+    usuarioActual = null;
+    document.getElementById("view-app")?.classList.add("hidden");
+    document.getElementById("view-login")?.classList.remove("hidden");
+  }
 }
 
 document.getElementById("btn-recargar-mesas")?.addEventListener("click", () => {
   suscrito = false;
-  suscribirTiempoReal();
-  cargarMesasFallback();
+  restaurarSesionSegura();
 });
 
-const sesionGuardada = leerSesion();
-if (sesionGuardada) {
-  usuarioActual = sesionGuardada;
+if (leerSesion()) {
   if (document.readyState === "loading") {
-    window.addEventListener("DOMContentLoaded", iniciarApp, { once: true });
+    window.addEventListener("DOMContentLoaded", restaurarSesionSegura, { once: true });
   } else {
-    iniciarApp();
+    restaurarSesionSegura();
   }
 }
 
@@ -231,7 +245,10 @@ function suscribirTiempoReal() {
   const onErr = (col) => (err) => {
     console.error(`Snapshot ${col}:`, err);
     if (col === "mesas" && gridMesas && !mesas.length) {
-      gridMesas.innerHTML = `<p class="text-sm text-rose-400 col-span-full py-4">No se pudieron cargar las mesas. <button type="button" onclick="location.reload()" class="underline font-bold">Reintentar</button></p>`;
+      gridMesas.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs space-y-2">
+        <p class="font-bold">Error leyendo mesas (${err?.code || "red"}): ${err?.message || "sin detalle"}</p>
+        <button type="button" onclick="sessionStorage.removeItem('kangrejo_session');location.reload();" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">Volver al PIN</button>
+      </div>`;
     }
   };
 
