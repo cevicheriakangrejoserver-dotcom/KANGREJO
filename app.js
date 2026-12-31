@@ -528,7 +528,7 @@ window.cambiarEstadoItem = async (id, estado) => {
   await updateDoc(doc(db, "comanda_items", id), updates);
 };
 
-// Admin Resumen + Editar/Eliminar órdenes + Excel resumido
+// Admin Resumen + Editar/Eliminar órdenes + Excel por columnas
 document.getElementById("form-gasto").addEventListener("submit", async (e) => {
   e.preventDefault();
   await addDoc(collection(db, "gastos"), { fecha: fechaCorteFiltro || fechaLocalStr(), categoria: document.getElementById("gasto-cat").value, descripcion: document.getElementById("gasto-desc").value.trim(), monto: Number(document.getElementById("gasto-monto").value), registrado_por: usuarioActual.nombre });
@@ -601,7 +601,7 @@ document.getElementById("form-edit-orden").addEventListener("submit", async (e) 
 });
 window.eliminarOrden = async (id) => { if (!confirm("¿Eliminar esta orden cerrada?")) return; await deleteDoc(doc(db, "comandas", id)); };
 
-// Excel Resumen (CSV con separador ; para Excel en español)
+// Excel real por columnas (abre separado en Excel móvil y PC)
 document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const { cerradas, gastosDia } = obtenerDatosFiltradosCorte();
   const ventas = cerradas.reduce((s, c) => s + Number(c.total || 0), 0);
@@ -610,23 +610,58 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const ef = cerradas.filter((c) => (c.tipo_pago || "Efectivo") === "Efectivo").reduce((s, c) => s + Number(c.total || 0), 0);
   const tj = cerradas.filter((c) => c.tipo_pago === "Tarjeta").reduce((s, c) => s + Number(c.total || 0), 0);
   const mx = cerradas.filter((c) => c.tipo_pago === "Mixto").reduce((s, c) => s + Number(c.total || 0), 0);
-  const sep = ";";
-  const filas = [
-    ["RESUMEN CORTE", fechaCorteFiltro || "COMPLETO"],
-    ["Concepto", "Monto (Q)"],
+  const fechaLabel = fechaCorteFiltro || "COMPLETO";
+
+  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fila = (cols, isHeader = false) =>
+    `<tr>${cols.map((c) => `<${isHeader ? "th" : "td"}>${esc(c)}</${isHeader ? "th" : "td"}>`).join("")}</tr>`;
+
+  const resumenRows = [
+    ["Corte", fechaLabel],
     ["Ventas Cerradas", ventas.toFixed(2)],
     ["Efectivo", ef.toFixed(2)],
     ["Tarjeta", tj.toFixed(2)],
     ["Personalizado", mx.toFixed(2)],
     ["Propinas", propinas.toFixed(2)],
     ["Gastos", (-gTotal).toFixed(2)],
-    ["Utilidad Neta", (ventas - gTotal).toFixed(2)],
-    [],
-    ["Mesa", "Fecha", "Pago", "Propina", "Total"]
-  ];
-  cerradas.forEach((c) => filas.push([c.mesa_numero, obtenerFechaComanda(c), c.tipo_pago || "Efectivo", Number(c.propina || 0).toFixed(2), Number(c.total || 0).toFixed(2)]));
-  const blob = new Blob(["\uFEFF" + filas.map((r) => r.join(sep)).join("\n")], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Resumen_DonKangrejo_${fechaCorteFiltro || "TODO"}.csv`; a.click();
+    ["Utilidad Neta", (ventas - gTotal).toFixed(2)]
+  ].map((r) => fila(r)).join("");
+
+  const ordenesRows = cerradas
+    .map((c) => fila([
+      c.mesa_numero || "",
+      obtenerFechaComanda(c),
+      c.tipo_pago || "Efectivo",
+      Number(c.propina || 0).toFixed(2),
+      Number(c.total || 0).toFixed(2)
+    ]))
+    .join("");
+
+  const gastosRows = gastosDia
+    .map((g) => fila([
+      g.fecha || "",
+      g.categoria || "",
+      g.descripcion || "",
+      Number(g.monto || 0).toFixed(2)
+    ]))
+    .join("");
+
+  const html = `<html><head><meta charset="utf-8" /><style>
+    table{border-collapse:collapse;margin-bottom:18px;font-family:Calibri,Arial,sans-serif;font-size:11pt}
+    th,td{border:1px solid #cbd5e1;padding:6px 10px;text-align:left}
+    th{background:#0f172a;color:#fbbf24;font-weight:700}
+  </style></head><body>
+    <table>${fila(["RESUMEN", "MONTO (Q)"], true)}${resumenRows}</table>
+    <table>${fila(["MESA", "FECHA", "PAGO", "PROPINA (Q)", "TOTAL (Q)"], true)}${ordenesRows}</table>
+    <table>${fila(["FECHA", "CATEGORIA", "GASTO", "MONTO (Q)"], true)}${gastosRows}</table>
+  </body></html>`;
+
+  const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Resumen_DonKangrejo_${fechaLabel}.xls`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 });
 
 // Inventario: buscador, filtro, banner compacto y control de stock (sin agregar)
