@@ -25,11 +25,40 @@ const Q = (n) => `Q${Number(n || 0).toFixed(2)}`;
 const fechaLocalStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const obtenerFechaComanda = (c) => c.fecha_corte || (c.cerrada_en?.toDate ? fechaLocalStr(c.cerrada_en.toDate()) : "");
 
-// Reinicio limpio al recargar
-window.addEventListener("pageshow", () => {
+// --- SESIÓN PARA TELÉFONO COMPARTIDO (sessionStorage + 4 horas) ---
+const SESSION_KEY = "kangrejo_session";
+const SESSION_HOURS = 4;
+
+function guardarSesion(usuario) {
+  const data = {
+    usuario,
+    expira: Date.now() + SESSION_HOURS * 60 * 60 * 1000
+  };
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+}
+
+function leerSesion() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data?.usuario || Date.now() > data.expira) {
+      sessionStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return data.usuario;
+  } catch {
+    sessionStorage.removeItem(SESSION_KEY);
+    return null;
+  }
+}
+
+function cerrarSesion() {
+  sessionStorage.removeItem(SESSION_KEY);
   usuarioActual = null;
   mesaSeleccionada = null;
-});
+  location.reload();
+}
 
 // Tema
 const THEME_KEY = "kangrejo_theme";
@@ -67,10 +96,11 @@ document.getElementById("btn-login").addEventListener("click", async () => {
   const snap = await getDocs(query(collection(db, "usuarios"), where("pin", "==", pin), where("activo", "==", true)));
   if (snap.empty) { errEl.textContent = "PIN inválido o usuario desactivado."; errEl.classList.remove("hidden"); return; }
   usuarioActual = { id: snap.docs[0].id, ...snap.docs[0].data() };
+  guardarSesion(usuarioActual);
   document.getElementById("login-pin").value = "";
   iniciarApp();
 });
-document.getElementById("btn-logout").addEventListener("click", () => location.reload());
+document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
 
 function iniciarApp() {
   document.getElementById("view-login").classList.add("hidden");
@@ -84,6 +114,13 @@ function iniciarApp() {
   else if (p.admin || p.mesas) mostrarTab("mesas");
   else mostrarTab("admin");
   suscribirTiempoReal();
+}
+
+// Restaurar sesión si sigue vigente al refrescar
+const sesionGuardada = leerSesion();
+if (sesionGuardada) {
+  usuarioActual = sesionGuardada;
+  iniciarApp();
 }
 
 document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => mostrarTab(b.dataset.tab)));
