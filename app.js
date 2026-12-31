@@ -19,7 +19,8 @@ const db = getFirestore(app);
 let usuarioActual = null, mesas = [], productos = [], comandaItems = [];
 let comandasAbiertas = [], comandasCerradas = [], gastos = [], inventario = [], usuarios = [];
 let mesaSeleccionada = null, estacionFiltro = "todas", categoriaMenuFiltro = "todas";
-let textoBusquedaMenu = "", textoBusquedaMenuAdmin = "", ordenVista = "desc", subtotalMesaActual = 0;
+let textoBusquedaMenu = "", textoBusquedaMenuAdmin = "", textoBusquedaInv = "", filtroInv = "todos";
+let ordenVista = "desc", subtotalMesaActual = 0, alertaStockExpandida = false;
 
 const Q = (n) => `Q${Number(n || 0).toFixed(2)}`;
 const fechaLocalStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -30,86 +31,12 @@ const puedeEditarPrecioEspecial = () => {
   return !!(p.admin || p.editar_precio);
 };
 
-const INVENTARIO_BASE = [
-  { area: "DON KANGREJO", nombre: "Agua Pura", unidad: "ud", stock_actual: 1, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "C. fanta naraja 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "C. fanta roja 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "C. fanta uva 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "C. Gaseosa coca lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "C. Gaseosa Coca-Cola", unidad: "ud", stock_actual: 10, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "C. sprite 500ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "Cigarros", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "Descuentos empleados", unidad: "ud", stock_actual: 24, stock_minimo: 0, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Arizona Sabores", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Bacardi", unidad: "ud", stock_actual: 46, stock_minimo: 5, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. cerveza artesanal", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza cabro extra", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Cabro reserva", unidad: "ud", stock_actual: 6, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Dorada Draff", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Gallo Bock", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Gallo Lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Gallo Vidrio", unidad: "ud", stock_actual: 58, stock_minimo: 10, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Heyneken", unidad: "ud", stock_actual: 5, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Cerveza Monte Carlo", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. cerveza tecate", unidad: "ud", stock_actual: 106, stock_minimo: 12, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Gaseosa Lemon", unidad: "ud", stock_actual: 25, stock_minimo: 4, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Gaseosa Orange", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Gaseosa Tiky", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. Marinero", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "G. mineral lata", unidad: "ud", stock_actual: 6, stock_minimo: 2, pedir_mas: 2 },
-  { area: "DON KANGREJO", nombre: "G. VUDÚ", unidad: "ud", stock_actual: 7, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. California y Té", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Cerveza Corona", unidad: "ud", stock_actual: 11, stock_minimo: 3, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Cerveza corona Lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Cerveza coronita vidrio", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Cerveza modelo black", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Cerveza Modelo lata", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Cerveza Stella Artois", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Chispuditas", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Ting Toronja", unidad: "ud", stock_actual: 14, stock_minimo: 3, pedir_mas: 1 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa 7up", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Grapete", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa mineral", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa mirinda", unidad: "ud", stock_actual: 7, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Naranjada con Soda 600", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 1 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Pepsi-Cola", unidad: "ud", stock_actual: 23, stock_minimo: 4, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Pespi black", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Pet Grapete 600ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Pet ting 600ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa Rica piña 600ml", unidad: "ud", stock_actual: 15, stock_minimo: 3, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa rica roja 600ml", unidad: "ud", stock_actual: 0, stock_minimo: 1, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Gaseosa salutari de Toronja", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. Octavo", unidad: "ud", stock_actual: 38, stock_minimo: 5, pedir_mas: 0 },
-  { area: "DON KANGREJO", nombre: "P. zacapa", unidad: "ud", stock_actual: 6, stock_minimo: 2, pedir_mas: 0 },
-  { area: "FOOD", nombre: "camarones con cascara", unidad: "ud", stock_actual: 12, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "camarones sin cascar", unidad: "ud", stock_actual: 10, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "caldos de marisco P", unidad: "ud", stock_actual: 16, stock_minimo: 5, pedir_mas: 0 },
-  { area: "FOOD", nombre: "caldos de Marisco M", unidad: "ud", stock_actual: 13, stock_minimo: 5, pedir_mas: 0 },
-  { area: "FOOD", nombre: "filete de pescado", unidad: "ud", stock_actual: 4, stock_minimo: 5, pedir_mas: 5 },
-  { area: "FOOD", nombre: "Deditos de pescado", unidad: "ud", stock_actual: 6, stock_minimo: 3, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Mojaras", unidad: "ud", stock_actual: 9, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Mejiones", unidad: "ud", stock_actual: 3, stock_minimo: 12, pedir_mas: 12 },
-  { area: "FOOD", nombre: "Puyaso 6.5 onz", unidad: "ud", stock_actual: 0, stock_minimo: 8, pedir_mas: 8 },
-  { area: "FOOD", nombre: "Puyaso 5 onz", unidad: "ud", stock_actual: 0, stock_minimo: 8, pedir_mas: 8 },
-  { area: "FOOD", nombre: "lomito 6.5 onz", unidad: "ud", stock_actual: 3, stock_minimo: 6, pedir_mas: 6 },
-  { area: "FOOD", nombre: "Lomito de Pincho", unidad: "ud", stock_actual: 39, stock_minimo: 8, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Fajitas", unidad: "ud", stock_actual: 33, stock_minimo: 8, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Filete de Adobado", unidad: "ud", stock_actual: 10, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Adobado de taco", unidad: "ud", stock_actual: 13, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Filete de pollo", unidad: "ud", stock_actual: 5, stock_minimo: 6, pedir_mas: 6 },
-  { area: "FOOD", nombre: "Deditos de pollo", unidad: "ud", stock_actual: 6, stock_minimo: 3, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Chorizo Parilleros", unidad: "ud", stock_actual: 9, stock_minimo: 10, pedir_mas: 10 },
-  { area: "FOOD", nombre: "caldo de pata", unidad: "ud", stock_actual: 12, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "chorizos y longaniza", unidad: "ud", stock_actual: 12, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "papas fritas", unidad: "ud", stock_actual: 30, stock_minimo: 8, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Alitas", unidad: "ud", stock_actual: 5, stock_minimo: 10, pedir_mas: 10 },
-  { area: "FOOD", nombre: "Tortas de hamburgues", unidad: "ud", stock_actual: 39, stock_minimo: 8, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Nachos", unidad: "ud", stock_actual: 7, stock_minimo: 4, pedir_mas: 0 },
-  { area: "FOOD", nombre: "Pan Hamburguesa", unidad: "ud", stock_actual: 36, stock_minimo: 8, pedir_mas: 0 },
-  { area: "FOOD", nombre: "base de boloñesa", unidad: "ud", stock_actual: 1, stock_minimo: 1, pedir_mas: 0 },
-  { area: "FOOD", nombre: "base de frijoles charos", unidad: "ud", stock_actual: 2, stock_minimo: 1, pedir_mas: 0 },
-  { area: "FOOD", nombre: "base de caldo de marisco", unidad: "ud", stock_actual: 4, stock_minimo: 2, pedir_mas: 0 }
-];
+// Evitar que un Service Worker viejo congele el refresh en móvil
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    regs.forEach((r) => r.unregister().catch(() => {}));
+  }).catch(() => {});
+}
 
 // --- SESIÓN PARA TELÉFONO COMPARTIDO (sessionStorage + 4 horas) ---
 const SESSION_KEY = "kangrejo_session";
@@ -209,9 +136,9 @@ async function refrescarPermisosUsuario() {
 
 function aplicarPermisosUI() {
   const p = usuarioActual?.permisos || {};
-  document.querySelector('[data-tab="mesas"]').classList.toggle("hidden", !(p.mesas || p.admin));
-  document.querySelector('[data-tab="cocina"]').classList.toggle("hidden", !(p.cocina || p.admin));
-  document.querySelector('[data-tab="admin"]').classList.toggle("hidden", !(p.admin || p.gastos || p.inventario || p.caja));
+  document.querySelector('[data-tab="mesas"]')?.classList.toggle("hidden", !(p.mesas || p.admin));
+  document.querySelector('[data-tab="cocina"]')?.classList.toggle("hidden", !(p.cocina || p.admin));
+  document.querySelector('[data-tab="admin"]')?.classList.toggle("hidden", !(p.admin || p.gastos || p.inventario || p.caja));
 
   const precioEsp = document.getElementById("input-precio-especial");
   if (precioEsp) {
@@ -236,6 +163,7 @@ function iniciarApp() {
   else mostrarTab("admin");
 
   suscribirTiempoReal();
+  cargarMesasFallback();
   setTimeout(async () => {
     await refrescarPermisosUsuario();
     aplicarPermisosUI();
@@ -246,16 +174,36 @@ function iniciarApp() {
   }, 150);
 }
 
+async function cargarMesasFallback() {
+  try {
+    const snap = await getDocs(collection(db, "mesas"));
+    if (!snap.empty && !mesas.length) {
+      mesas = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden || 0) - (b.orden || 0));
+      renderMesas();
+      renderMesasAdmin();
+    }
+  } catch {}
+}
+
+document.getElementById("btn-recargar-mesas")?.addEventListener("click", () => {
+  suscrito = false;
+  suscribirTiempoReal();
+  cargarMesasFallback();
+});
+
 const sesionGuardada = leerSesion();
 if (sesionGuardada) {
   usuarioActual = sesionGuardada;
-  window.addEventListener("DOMContentLoaded", iniciarApp, { once: true });
-  if (document.readyState !== "loading") iniciarApp();
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", iniciarApp, { once: true });
+  } else {
+    iniciarApp();
+  }
 }
 
 document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => mostrarTab(b.dataset.tab)));
 function mostrarTab(tab) {
-  ["mesas", "cocina", "admin"].forEach((t) => document.getElementById(`section-${t}`).classList.toggle("hidden", t !== tab));
+  ["mesas", "cocina", "admin"].forEach((t) => document.getElementById(`section-${t}`)?.classList.toggle("hidden", t !== tab));
   document.querySelectorAll(".nav-btn").forEach((b) => {
     const act = b.dataset.tab === tab;
     b.classList.toggle("bg-amber-500", act); b.classList.toggle("text-slate-950", act); b.classList.toggle("text-slate-200", !act);
@@ -264,7 +212,7 @@ function mostrarTab(tab) {
 
 document.querySelectorAll(".admin-tab-btn").forEach((b) => b.addEventListener("click", () => {
   const t = b.dataset.admintab;
-  ["resumen", "inventario", "usuarios", "mesasadmin", "menu"].forEach((x) => document.getElementById(`admin-${x}`).classList.toggle("hidden", x !== t));
+  ["resumen", "inventario", "usuarios", "mesasadmin", "menu"].forEach((x) => document.getElementById(`admin-${x}`)?.classList.toggle("hidden", x !== t));
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
     const act = btn.dataset.admintab === t;
     btn.classList.toggle("bg-amber-500", act); btn.classList.toggle("text-slate-950", act);
@@ -282,7 +230,7 @@ function suscribirTiempoReal() {
 
   const onErr = (col) => (err) => {
     console.error(`Snapshot ${col}:`, err);
-    if (col === "mesas" && gridMesas) {
+    if (col === "mesas" && gridMesas && !mesas.length) {
       gridMesas.innerHTML = `<p class="text-sm text-rose-400 col-span-full py-4">No se pudieron cargar las mesas. <button type="button" onclick="location.reload()" class="underline font-bold">Reintentar</button></p>`;
     }
   };
@@ -320,8 +268,8 @@ function renderMesas() {
   }
   grid.innerHTML = mesas.map((m) => {
     const ab = comandasAbiertas.find((c) => c.mesa_id === m.id);
-    return `<button onclick="window.abrirMesa('${m.id}')" class="p-5 rounded-2xl border-2 text-left shadow-sm ${ab ? "bg-amber-50 dark:bg-amber-950/35 border-amber-500" : "bg-white dark:bg-slate-900 border-emerald-500/70"}">
-      <div class="flex justify-between"><span class="font-extrabold text-lg">${m.numero}</span><span class="text-xs px-2 py-0.5 rounded-full font-bold ${ab ? "bg-amber-200 text-amber-950" : "bg-emerald-100 text-emerald-900"}">${ab ? "Ocupada" : "Libre"}</span></div>
+    return `<button onclick="window.abrirMesa('${m.id}')" class="p-4 sm:p-5 rounded-2xl border-2 text-left shadow-sm active:scale-[0.98] ${ab ? "bg-amber-50 dark:bg-amber-950/35 border-amber-500" : "bg-white dark:bg-slate-900 border-emerald-500/70"}">
+      <div class="flex justify-between items-center gap-1"><span class="font-extrabold text-base sm:text-lg">${m.numero}</span><span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${ab ? "bg-amber-200 text-amber-950" : "bg-emerald-100 text-emerald-900"}">${ab ? "Ocupada" : "Libre"}</span></div>
       <p class="text-xs text-slate-500 mt-2">${ab ? "Ver / agregar orden" : "Abrir mesa"}</p>
     </button>`;
   }).join("");
@@ -358,13 +306,13 @@ function crearFilaPagoPersona(nombre = "", monto = "", metodo = "Efectivo") {
   const div = document.createElement("div");
   div.className = "pago-persona-row grid grid-cols-12 gap-1.5 items-center";
   div.innerHTML = `
-    <input type="text" value="${nombre}" placeholder="Nombre (ej. Marlon)" class="col-span-5 px-2 py-1.5 rounded-lg border text-xs bg-white dark:bg-slate-900 pago-nombre" />
-    <input type="number" step="0.01" min="0" value="${monto}" placeholder="Q" class="col-span-3 px-2 py-1.5 rounded-lg border text-xs bg-white dark:bg-slate-900 pago-monto" />
-    <select class="col-span-3 px-1.5 py-1.5 rounded-lg border text-xs bg-white dark:bg-slate-900 pago-metodo">
+    <input type="text" value="${nombre}" placeholder="Nombre (ej. Marlon)" class="col-span-5 px-2 py-2 rounded-lg border text-xs bg-white dark:bg-slate-900 pago-nombre" />
+    <input type="number" step="0.01" min="0" value="${monto}" placeholder="Q" class="col-span-3 px-2 py-2 rounded-lg border text-xs bg-white dark:bg-slate-900 pago-monto" />
+    <select class="col-span-3 px-1.5 py-2 rounded-lg border text-xs bg-white dark:bg-slate-900 pago-metodo">
       <option ${metodo === "Efectivo" ? "selected" : ""}>Efectivo</option>
       <option ${metodo === "Tarjeta" ? "selected" : ""}>Tarjeta</option>
     </select>
-    <button type="button" class="col-span-1 text-rose-600 font-bold text-xs" onclick="this.parentElement.remove(); window.actualizarTotalesCobro();">✕</button>`;
+    <button type="button" class="col-span-1 text-rose-600 font-bold text-sm" onclick="this.parentElement.remove(); window.actualizarTotalesCobro();">✕</button>`;
   div.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", actualizarTotalesCobro));
   return div;
 }
@@ -605,7 +553,7 @@ function renderResumenAdmin() {
           <p class="text-xs text-slate-500">${pagosTxt} • Propina: ${Q(c.propina || 0)}</p></div>
           <div class="text-right space-y-1">
             <p class="font-bold text-emerald-600">${Q(c.total)}</p>
-            ${esAdmin ? `<div class="space-x-1"><button onclick="window.abrirEditarOrden('${c.id}')" class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 text-xs font-bold">Editar</button><button onclick="window.eliminarOrden('${c.id}')" class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button></div>` : ""}
+            ${esAdmin ? `<div class="space-x-1"><button onclick="window.abrirEditarOrden('${c.id}')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-950 text-xs font-bold">Editar</button><button onclick="window.eliminarOrden('${c.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button></div>` : ""}
           </div>
         </div>`;
       }).join("")
@@ -664,60 +612,72 @@ document.getElementById("btn-exportar-csv").addEventListener("click", () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Resumen_DonKangrejo_${fechaCorteFiltro || "TODO"}.csv`; a.click();
 });
 
-// Inventario (solo Admin ve y edita "Pedir más" + seed base)
-document.getElementById("btn-seed-inventario")?.addEventListener("click", async () => {
-  if (!usuarioActual?.permisos?.admin) return alert("Solo Admin puede cargar el inventario base.");
-  if (!confirm("¿Cargar los insumos de Don Kangrejo y Food que aún no existan en inventario?")) return;
-  const existentes = new Set(inventario.map((i) => String(i.nombre || "").trim().toLowerCase()));
-  let creados = 0;
-  for (const item of INVENTARIO_BASE) {
-    if (existentes.has(item.nombre.toLowerCase())) continue;
-    await addDoc(collection(db, "inventario"), item);
-    creados++;
-  }
-  alert(`Listo: se agregaron ${creados} insumos nuevos.`);
+// Inventario: buscador, filtro, banner compacto y control de stock (sin agregar)
+document.getElementById("input-buscar-inv")?.addEventListener("input", (e) => {
+  textoBusquedaInv = e.target.value.trim().toLowerCase();
+  renderInventarioAdmin();
 });
-
-document.getElementById("form-inv").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const esAdmin = !!usuarioActual?.permisos?.admin;
-  const pedirMasPrompt = esAdmin ? Number(prompt("Cantidad para pedir más (0 si no aplica):", "0") || 0) : 0;
-  await addDoc(collection(db, "inventario"), {
-    nombre: document.getElementById("inv-nombre").value.trim(),
-    unidad: document.getElementById("inv-unidad").value.trim(),
-    stock_actual: Number(document.getElementById("inv-actual").value),
-    stock_minimo: Number(document.getElementById("inv-min").value),
-    pedir_mas: Math.max(0, pedirMasPrompt)
-  });
-  e.target.reset();
+document.getElementById("select-filtro-inv")?.addEventListener("change", (e) => {
+  filtroInv = e.target.value;
+  renderInventarioAdmin();
 });
+window.toggleAlertaStock = () => {
+  alertaStockExpandida = !alertaStockExpandida;
+  renderInventarioAdmin();
+};
 
 function renderInventarioAdmin() {
   const esAdmin = !!usuarioActual?.permisos?.admin;
   const bajos = inventario.filter((i) => Number(i.stock_actual) <= Number(i.stock_minimo));
-  document.getElementById("badge-stock-nav").classList.toggle("hidden", !bajos.length);
-  document.getElementById("badge-stock-tab").classList.toggle("hidden", !bajos.length);
-  const banner = document.getElementById("alerta-stock-banner");
-  if (bajos.length) {
-    banner.classList.remove("hidden");
-    banner.textContent = `⚠️ Stock bajo: ${bajos.map((b) => `${b.nombre} (${b.stock_actual} ${b.unidad}${esAdmin && Number(b.pedir_mas || 0) > 0 ? ` • Pedir: ${b.pedir_mas}` : ""})`).join(", ")}`;
-  } else {
-    banner.classList.add("hidden");
+  document.getElementById("badge-stock-nav")?.classList.toggle("hidden", !bajos.length);
+  const badgeTab = document.getElementById("badge-stock-tab");
+  if (badgeTab) {
+    badgeTab.textContent = String(bajos.length);
+    badgeTab.classList.toggle("hidden", !bajos.length);
   }
 
-  document.getElementById("lista-inventario").innerHTML = `<table class="w-full text-sm text-left">
-    <thead><tr><th class="p-2">Insumo</th><th class="p-2">Actual</th><th class="p-2">Mín.</th>${esAdmin ? '<th class="p-2">Pedir más</th>' : ''}<th class="p-2 text-right">Acciones</th></tr></thead>
-    <tbody>${inventario.map((i) => {
+  const banner = document.getElementById("alerta-stock-banner");
+  if (banner) {
+    if (bajos.length) {
+      banner.classList.remove("hidden");
+      const detalle = bajos.map((b) => `${b.nombre} (${b.stock_actual} ${b.unidad}${esAdmin && Number(b.pedir_mas || 0) > 0 ? ` • Pedir: ${b.pedir_mas}` : ""})`).join(" • ");
+      banner.innerHTML = `<div class="flex items-center justify-between gap-2">
+        <span>⚠️ <strong>${bajos.length}</strong> insumos en stock bajo o agotados.</span>
+        <button type="button" onclick="window.toggleAlertaStock()" class="px-2.5 py-1 rounded-lg bg-rose-900/15 dark:bg-rose-500/20 font-bold text-xs whitespace-nowrap">${alertaStockExpandida ? "Ocultar" : "Ver lista"}</button>
+      </div>${alertaStockExpandida ? `<p class="mt-2 text-xs leading-relaxed">${detalle}</p>` : ""}`;
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  const lista = inventario
+    .filter((i) => !textoBusquedaInv || String(i.nombre || "").toLowerCase().includes(textoBusquedaInv) || String(i.area || "").toLowerCase().includes(textoBusquedaInv))
+    .filter((i) => filtroInv === "todos" || (filtroInv === "bajos" && Number(i.stock_actual) <= Number(i.stock_minimo)) || (filtroInv === "pedir" && Number(i.pedir_mas || 0) > 0))
+    .sort((a, b) => String(a.nombre || "").localeCompare(String(b.nombre || "")));
+
+  const cont = document.getElementById("lista-inventario");
+  if (!cont) return;
+
+  cont.innerHTML = `<table class="w-full text-xs sm:text-sm text-left min-w-[360px]">
+    <thead><tr class="border-b border-slate-200 dark:border-slate-800">
+      <th class="p-2">Insumo</th><th class="p-2">Actual</th><th class="p-2">Mín.</th>
+      ${esAdmin ? '<th class="p-2">Pedir más</th>' : ""}
+      <th class="p-2 text-right">Stock</th>
+    </tr></thead>
+    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${lista.map((i) => {
       const pedir = Number(i.pedir_mas || 0);
-      return `<tr>
+      const bajo = Number(i.stock_actual) <= Number(i.stock_minimo);
+      return `<tr class="${bajo ? "bg-rose-50/60 dark:bg-rose-950/20" : ""}">
         <td class="p-2 font-semibold">${i.nombre}</td>
-        <td class="p-2">${i.stock_actual} ${i.unidad}</td>
-        <td class="p-2">${i.stock_minimo} ${i.unidad}</td>
-        ${esAdmin ? `<td class="p-2 font-bold text-amber-700 dark:text-amber-300">${pedir > 0 ? `${pedir} ${i.unidad}` : "-"}</td>` : ""}
-        <td class="p-2 text-right space-x-1">
-          <button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) - 1})" class="px-2 py-1 bg-slate-200 dark:bg-slate-800 rounded font-bold">-</button>
-          <button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) + 1})" class="px-2 py-1 bg-amber-500 text-slate-950 rounded font-bold">+</button>
-          ${esAdmin ? `<button onclick="window.abrirEditarInventario('${i.id}')" class="px-2 py-1 bg-sky-100 text-sky-900 rounded text-xs font-bold">Editar</button><button onclick="window.eliminarInventario('${i.id}')" class="px-2 py-1 bg-rose-100 text-rose-900 rounded text-xs font-bold">Eliminar</button>` : ""}
+        <td class="p-2 whitespace-nowrap font-bold ${bajo ? "text-rose-600 dark:text-rose-400" : ""}">${i.stock_actual} ${i.unidad}</td>
+        <td class="p-2 whitespace-nowrap">${i.stock_minimo} ${i.unidad}</td>
+        ${esAdmin ? `<td class="p-2 whitespace-nowrap font-bold text-amber-700 dark:text-amber-300">${pedir > 0 ? `${pedir} ${i.unidad}` : "-"}</td>` : ""}
+        <td class="p-2 text-right">
+          <div class="inline-flex flex-wrap justify-end gap-1">
+            <button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) - 1})" class="min-w-[36px] min-h-[36px] bg-slate-200 dark:bg-slate-800 rounded-lg font-extrabold">-</button>
+            <button onclick="window.ajustarStock('${i.id}',${Number(i.stock_actual) + 1})" class="min-w-[36px] min-h-[36px] bg-amber-500 text-slate-950 rounded-lg font-extrabold">+</button>
+            ${esAdmin ? `<button onclick="window.abrirEditarInventario('${i.id}')" class="min-h-[36px] px-2.5 bg-sky-100 text-sky-900 rounded-lg text-xs font-bold">Editar</button><button onclick="window.eliminarInventario('${i.id}')" class="min-h-[36px] px-2.5 bg-rose-100 text-rose-900 rounded-lg text-xs font-bold">Eliminar</button>` : ""}
+          </div>
         </td>
       </tr>`;
     }).join("")}</tbody></table>`;
@@ -796,8 +756,8 @@ function renderUsuariosAdmin() {
         <p class="text-[11px] text-slate-500">Precio especial: ${canPrice ? "Habilitado" : "Bloqueado"}</p>
       </div>
       <div class="flex gap-1.5 items-center">
-        ${esAdmin && !u.permisos?.admin ? `<button onclick="window.togglePermisoPrecio('${u.id}', ${!u.permisos?.editar_precio})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-950 text-xs font-bold">${u.permisos?.editar_precio ? "Quitar precio esp." : "Dar precio esp."}</button>` : ""}
-        ${usuarioActual?.id !== u.id ? `<button onclick="window.eliminarUsuario('${u.id}')" class="px-3 py-1 rounded bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button>` : `<span class="text-xs text-slate-400">Sesión actual</span>`}
+        ${esAdmin && !u.permisos?.admin ? `<button onclick="window.togglePermisoPrecio('${u.id}', ${!u.permisos?.editar_precio})" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 text-xs font-bold">${u.permisos?.editar_precio ? "Quitar precio esp." : "Dar precio esp."}</button>` : ""}
+        ${usuarioActual?.id !== u.id ? `<button onclick="window.eliminarUsuario('${u.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button>` : `<span class="text-xs text-slate-400">Sesión actual</span>`}
       </div>
     </div>`;
   }).join("");
@@ -813,7 +773,7 @@ window.togglePermisoPrecio = async (id, valor) => {
 window.eliminarUsuario = async (id) => { if (confirm("¿Eliminar usuario?")) await deleteDoc(doc(db, "usuarios", id)); };
 
 document.getElementById("form-mesa").addEventListener("submit", async (e) => { e.preventDefault(); await addDoc(collection(db, "mesas"), { numero: document.getElementById("mesa-nueva-nombre").value.trim(), orden: Number(document.getElementById("mesa-nueva-orden").value || mesas.length + 1) }); e.target.reset(); });
-function renderMesasAdmin() { document.getElementById("lista-mesas-admin").innerHTML = mesas.map((m) => `<div class="py-2.5 flex justify-between items-center"><span class="font-bold">${m.numero}</span><button onclick="window.eliminarMesa('${m.id}')" class="px-3 py-1 rounded bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button></div>`).join(""); }
+function renderMesasAdmin() { document.getElementById("lista-mesas-admin").innerHTML = mesas.map((m) => `<div class="py-2.5 flex justify-between items-center"><span class="font-bold">${m.numero}</span><button onclick="window.eliminarMesa('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-900 text-xs font-bold">Eliminar</button></div>`).join(""); }
 window.eliminarMesa = async (id) => { if (!comandasAbiertas.some((c) => c.mesa_id === id) && confirm("¿Eliminar mesa?")) await deleteDoc(doc(db, "mesas", id)); };
 
 document.getElementById("form-prod").addEventListener("submit", async (e) => { e.preventDefault(); await addDoc(collection(db, "productos"), { nombre: document.getElementById("prod-nombre").value.trim(), precio: Number(document.getElementById("prod-precio").value), estacion: document.getElementById("prod-estacion").value }); e.target.reset(); });

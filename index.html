@@ -42,49 +42,52 @@
 
   <!-- APP -->
   <section id="view-app" class="hidden min-h-screen flex flex-col">
-    <header class="bg-slate-900 text-white border-b border-amber-500/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
-      <div>
+    <header class="bg-slate-900 text-white border-b border-amber-500/30 px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+      <div class="min-w-0">
         <span class="font-extrabold text-base sm:text-lg text-amber-300 block leading-tight">Don Kangrejo POS</span>
         <span id="header-user" class="text-[11px] text-sky-300 font-medium"></span>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <nav class="flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button data-tab="mesas" class="nav-btn min-h-[40px] px-3 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">⚓ Mesas</button>
-          <button data-tab="cocina" class="nav-btn min-h-[40px] px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-200">📋 Órdenes</button>
-          <button data-tab="admin" class="nav-btn min-h-[40px] px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-200 relative">
+          <button data-tab="mesas" class="nav-btn min-h-[42px] px-3 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">⚓ Mesas</button>
+          <button data-tab="cocina" class="nav-btn min-h-[42px] px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-200">📋 Órdenes</button>
+          <button data-tab="admin" class="nav-btn min-h-[42px] px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-200 relative">
             ☠️ Admin <span id="badge-stock-nav" class="hidden ml-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">!</span>
           </button>
         </nav>
-        <button id="btn-theme-app" type="button" class="min-h-[40px] text-xs font-bold bg-slate-800 border border-slate-700 text-amber-300 px-3 rounded-xl">🌙 Oscuro</button>
-        <button id="btn-logout" class="min-h-[40px] text-xs font-bold bg-slate-800 border border-slate-700 hover:border-rose-500 text-slate-200 px-3 rounded-xl">Salir</button>
+        <button id="btn-theme-app" type="button" class="min-h-[42px] text-xs font-bold bg-slate-800 border border-slate-700 text-amber-300 px-3 rounded-xl">🌙 Oscuro</button>
+        <button id="btn-logout" class="min-h-[42px] text-xs font-bold bg-slate-800 border border-slate-700 hover:border-rose-500 text-slate-200 px-3 rounded-xl">Salir</button>
       </div>
     </header>
 
     <!-- MESAS -->
-    <main id="section-mesas" class="p-4 max-w-6xl w-full mx-auto flex-1">
+    <main id="section-mesas" class="p-3 sm:p-4 max-w-6xl w-full mx-auto flex-1">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 class="text-xl font-extrabold text-slate-900 dark:text-amber-200">⚓ Mesas de la Cubierta</h2>
-        <span class="text-xs text-slate-600 dark:text-slate-400">Varios meseros pueden agregar a la misma mesa</span>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-600 dark:text-slate-400">Varios meseros pueden agregar a la misma mesa</span>
+          <button id="btn-recargar-mesas" type="button" class="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">↻</button>
+        </div>
       </div>
-      <div id="grid-mesas" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+      <div id="grid-mesas" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
     </main>
 
     <!-- ÓRDENES -->
-    <main id="section-cocina" class="hidden p-4 max-w-6xl w-full mx-auto flex-1">
+    <main id="section-cocina" class="hidden p-3 sm:p-4 max-w-6xl w-full mx-auto flex-1">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 class="text-xl font-extrabold text-slate-900 dark:text-amber-200">📋 Órdenes (Últimos pedidos primero)</h2>
           <div class="flex gap-2 flex-wrap items-center">
-            <select id="select-orden-vista" class="min-h-[38px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+            <select id="select-orden-vista" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
               <option value="desc">Más recientes primero</option>
               <option value="asc">Más antiguos primero</option>
               <option value="mesa">Por mesa</option>
             </select>
-            <button data-estacion="todas" class="est-btn min-h-[38px] px-3 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">Todas</button>
-            <button data-estacion="ceviches" class="est-btn min-h-[38px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Ceviches</button>
-            <button data-estacion="caliente" class="est-btn min-h-[38px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Caliente</button>
-            <button data-estacion="frituras" class="est-btn min-h-[38px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Frituras</button>
-            <button data-estacion="bebidas" class="est-btn min-h-[38px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Bebidas</button>
+            <button data-estacion="todas" class="est-btn min-h-[40px] px-3 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">Todas</button>
+            <button data-estacion="ceviches" class="est-btn min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Ceviches</button>
+            <button data-estacion="caliente" class="est-btn min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Caliente</button>
+            <button data-estacion="frituras" class="est-btn min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Frituras</button>
+            <button data-estacion="bebidas" class="est-btn min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Bebidas</button>
           </div>
         </div>
         <div id="grid-cocina" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -92,15 +95,15 @@
     </main>
 
     <!-- ADMIN -->
-    <main id="section-admin" class="hidden p-4 max-w-6xl w-full mx-auto flex-1 space-y-5">
-      <div id="alerta-stock-banner" class="hidden bg-rose-100 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-500/50 text-rose-900 dark:text-rose-200 px-4 py-3 rounded-xl text-sm font-medium"></div>
+    <main id="section-admin" class="hidden p-3 sm:p-4 max-w-6xl w-full mx-auto flex-1 space-y-4">
+      <div id="alerta-stock-banner" class="hidden bg-rose-100 dark:bg-rose-950/85 border border-rose-300 dark:border-rose-500/50 text-rose-900 dark:text-rose-200 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium"></div>
 
-      <div class="flex gap-2 flex-wrap bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
-        <button data-admintab="resumen" class="admin-tab-btn min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">💰 Resumen y Órdenes</button>
-        <button data-admintab="inventario" class="admin-tab-btn min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">📦 Inventario <span id="badge-stock-tab" class="hidden ml-1 bg-rose-600 text-white text-xs px-1.5 rounded-full">0</span></button>
-        <button data-admintab="usuarios" class="admin-tab-btn min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">👥 Usuarios</button>
-        <button data-admintab="mesasadmin" class="admin-tab-btn min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">⚓ Mesas</button>
-        <button data-admintab="menu" class="admin-tab-btn min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">🍽️ Menú</button>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <button data-admintab="resumen" class="admin-tab-btn min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">💰 Resumen</button>
+        <button data-admintab="inventario" class="admin-tab-btn min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">📦 Inventario <span id="badge-stock-tab" class="hidden ml-1 bg-rose-600 text-white text-xs px-1.5 rounded-full">0</span></button>
+        <button data-admintab="usuarios" class="admin-tab-btn min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">👥 Usuarios</button>
+        <button data-admintab="mesasadmin" class="admin-tab-btn min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800">⚓ Mesas</button>
+        <button data-admintab="menu" class="admin-tab-btn min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 col-span-2 sm:col-span-1">🍽️ Menú</button>
       </div>
 
       <!-- RESUMEN -->
@@ -110,10 +113,10 @@
             <span class="text-sm font-bold text-amber-700 dark:text-amber-200">📅 Corte del día:</span>
             <input id="corte-fecha" type="date" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-sm font-semibold gold-ring" />
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-corte-hoy" type="button" class="min-h-[38px] px-3 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">Hoy</button>
-            <button id="btn-corte-todo" type="button" class="min-h-[38px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Ver todo</button>
-            <button id="btn-exportar-csv" type="button" class="min-h-[38px] bg-emerald-700 hover:bg-emerald-600 text-white px-4 rounded-xl text-xs font-bold">📥 Excel Resumen (CSV)</button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btn-corte-hoy" type="button" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">Hoy</button>
+            <button id="btn-corte-todo" type="button" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800">Ver todo</button>
+            <button id="btn-exportar-csv" type="button" class="min-h-[40px] bg-emerald-700 hover:bg-emerald-600 text-white px-4 rounded-xl text-xs font-bold">📥 Excel Resumen (CSV)</button>
           </div>
         </div>
 
@@ -148,7 +151,7 @@
             <option value="insumos">Insumos</option><option value="servicios">Servicios</option><option value="planilla">Planilla</option><option value="otros">Otros</option>
           </select>
           <input id="gasto-monto" type="number" step="0.01" placeholder="Monto Q" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
-          <button class="min-h-[42px] bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 rounded-xl font-extrabold text-sm">Registrar Gasto</button>
+          <button class="min-h-[44px] bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 rounded-xl font-extrabold text-sm">Registrar Gasto</button>
         </form>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -163,22 +166,18 @@
         </div>
       </div>
 
-      <!-- INVENTARIO -->
-      <div id="admin-inventario" class="hidden space-y-4">
-        <div class="flex justify-end">
-          <button id="btn-seed-inventario" type="button"
-            class="min-h-[38px] px-4 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-            📥 Cargar inventario Don Kangrejo + Food (una vez)
-          </button>
+      <!-- INVENTARIO (solo control de stock, sin agregar) -->
+      <div id="admin-inventario" class="hidden space-y-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-2xl flex flex-col sm:flex-row gap-2.5">
+          <input id="input-buscar-inv" type="text" placeholder="🔍 Buscar insumo o bebida en inventario..."
+            class="flex-1 min-h-[44px] px-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm gold-ring" />
+          <select id="select-filtro-inv" class="min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold gold-ring">
+            <option value="todos">Todos</option>
+            <option value="bajos">Solo stock bajo</option>
+            <option value="pedir">Solo pedir más</option>
+          </select>
         </div>
-        <form id="form-inv" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-5 gap-3">
-          <input id="inv-nombre" type="text" placeholder="Insumo" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
-          <input id="inv-unidad" type="text" placeholder="Unidad" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
-          <input id="inv-actual" type="number" step="0.1" placeholder="Actual" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
-          <input id="inv-min" type="number" step="0.1" placeholder="Mínimo" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
-          <button class="min-h-[42px] bg-sky-600 text-white rounded-xl font-extrabold text-sm">Agregar</button>
-        </form>
-        <div id="lista-inventario" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl overflow-x-auto"></div>
+        <div id="lista-inventario" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 sm:p-4 rounded-2xl overflow-x-auto"></div>
       </div>
 
       <!-- USUARIOS -->
@@ -196,7 +195,7 @@
             <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-inventario" class="accent-amber-500" /> Inventario</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-admin" class="accent-amber-500" /> Admin</label>
           </div>
-          <button class="min-h-[42px] bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 rounded-xl font-extrabold text-sm px-5">Crear Usuario</button>
+          <button class="min-h-[44px] bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 rounded-xl font-extrabold text-sm px-5">Crear Usuario</button>
         </form>
         <div id="lista-usuarios" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800"></div>
       </div>
@@ -206,7 +205,7 @@
         <form id="form-mesa" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input id="mesa-nueva-nombre" type="text" placeholder="Nombre (ej. Mesa 9)" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
           <input id="mesa-nueva-orden" type="number" min="1" placeholder="Orden" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring" />
-          <button class="min-h-[42px] bg-amber-500 text-slate-950 rounded-xl font-extrabold text-sm">Agregar Mesa</button>
+          <button class="min-h-[44px] bg-amber-500 text-slate-950 rounded-xl font-extrabold text-sm">Agregar Mesa</button>
         </form>
         <div id="lista-mesas-admin" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800"></div>
       </div>
@@ -219,10 +218,10 @@
           <select id="prod-estacion" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm gold-ring">
             <option value="ceviches">Ceviches</option><option value="caliente">Caliente</option><option value="frituras">Frituras</option><option value="bebidas">Bebidas</option>
           </select>
-          <button class="min-h-[42px] bg-sky-600 text-white rounded-xl font-extrabold text-sm">Agregar al Menú</button>
+          <button class="min-h-[44px] bg-sky-600 text-white rounded-xl font-extrabold text-sm">Agregar al Menú</button>
         </form>
         <input id="input-buscar-menu-admin" type="text" placeholder="🔍 Filtrar o buscar en el menú..."
-          class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm gold-ring" />
+          class="w-full min-h-[44px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm gold-ring" />
         <div id="lista-menu" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800"></div>
       </div>
     </main>
@@ -245,19 +244,19 @@
 
         <div class="bg-sky-50/80 dark:bg-slate-950/80 p-3 rounded-xl border border-sky-200 dark:border-slate-800 space-y-2.5">
           <p class="text-xs font-bold text-sky-900 dark:text-amber-300 uppercase">Agregar al pedido</p>
-          <input id="input-buscar-prod" type="text" placeholder="🔍 Buscar platillo o bebida..." class="w-full px-3 py-2 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 gold-ring" />
+          <input id="input-buscar-prod" type="text" placeholder="🔍 Buscar platillo o bebida..." class="w-full min-h-[42px] px-3 py-2 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 gold-ring" />
           <div class="flex gap-1.5 overflow-x-auto pb-1">
-            <button type="button" data-cat="todas" class="menu-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 whitespace-nowrap">Todas</button>
-            <button type="button" data-cat="ceviches" class="menu-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Ceviches</button>
-            <button type="button" data-cat="caliente" class="menu-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Caliente</button>
-            <button type="button" data-cat="frituras" class="menu-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Frituras</button>
-            <button type="button" data-cat="bebidas" class="menu-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Bebidas</button>
+            <button type="button" data-cat="todas" class="menu-cat-btn px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 whitespace-nowrap">Todas</button>
+            <button type="button" data-cat="ceviches" class="menu-cat-btn px-3 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Ceviches</button>
+            <button type="button" data-cat="caliente" class="menu-cat-btn px-3 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Caliente</button>
+            <button type="button" data-cat="frituras" class="menu-cat-btn px-3 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Frituras</button>
+            <button type="button" data-cat="bebidas" class="menu-cat-btn px-3 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 whitespace-nowrap">Bebidas</button>
           </div>
-          <select id="select-producto" class="w-full p-2.5 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 gold-ring"></select>
+          <select id="select-producto" class="w-full min-h-[42px] p-2.5 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 gold-ring"></select>
           <div class="grid grid-cols-3 gap-2">
-            <input id="input-cantidad" type="number" min="1" value="1" placeholder="Cant." class="p-2 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 text-center font-bold gold-ring" />
-            <input id="input-precio-especial" type="number" step="0.01" min="0" placeholder="Precio esp. Q" class="p-2 rounded-lg border border-amber-400/70 dark:border-amber-500/50 text-sm bg-white dark:bg-slate-900 gold-ring" />
-            <input id="input-notas" type="text" placeholder="Nota (ej. media)" class="p-2 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 gold-ring" />
+            <input id="input-cantidad" type="number" min="1" value="1" placeholder="Cant." class="min-h-[42px] p-2 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 text-center font-bold gold-ring" />
+            <input id="input-precio-especial" type="number" step="0.01" min="0" placeholder="Precio esp. Q" class="min-h-[42px] p-2 rounded-lg border border-amber-400/70 dark:border-amber-500/50 text-sm bg-white dark:bg-slate-900 gold-ring" />
+            <input id="input-notas" type="text" placeholder="Nota (ej. media)" class="min-h-[42px] p-2 rounded-lg border border-sky-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-900 gold-ring" />
           </div>
           <button id="btn-enviar-pedido" class="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-sm">Enviar orden</button>
         </div>
@@ -269,7 +268,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-semibold mb-1">Modo de pago</label>
-              <select id="cobro-tipo-pago" class="w-full p-2 rounded-lg border bg-white dark:bg-slate-900 text-sm gold-ring">
+              <select id="cobro-tipo-pago" class="w-full min-h-[42px] p-2 rounded-lg border bg-white dark:bg-slate-900 text-sm gold-ring">
                 <option value="Efectivo">Efectivo</option>
                 <option value="Tarjeta">Tarjeta</option>
                 <option value="Mixto">Personalizado (por persona)</option>
@@ -277,14 +276,14 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold mb-1">Propina (Q)</label>
-              <input id="cobro-propina" type="number" step="0.01" min="0" value="0" class="w-full p-2 rounded-lg border bg-white dark:bg-slate-900 text-sm font-bold gold-ring" />
+              <input id="cobro-propina" type="number" step="0.01" min="0" value="0" class="w-full min-h-[42px] p-2 rounded-lg border bg-white dark:bg-slate-900 text-sm font-bold gold-ring" />
             </div>
           </div>
 
           <div id="panel-pagos-persona" class="hidden space-y-2 bg-white/80 dark:bg-slate-950/70 p-2.5 rounded-xl border border-emerald-200 dark:border-slate-800">
             <div class="flex justify-between items-center">
               <span class="text-xs font-bold">Pagos por persona</span>
-              <button id="btn-agregar-pago-persona" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">+ Persona</button>
+              <button id="btn-agregar-pago-persona" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">+ Persona</button>
             </div>
             <div id="lista-pagos-persona" class="space-y-1.5"></div>
           </div>
